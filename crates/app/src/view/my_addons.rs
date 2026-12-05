@@ -17,8 +17,9 @@ const STATUS_W: f32 = 140.0;
 const ACTION_W: f32 = 92.0;
 const TILE_W: f32 = 36.0;
 const GAP: f32 = 12.0;
-/// The narrowest the name column gets before Version and Game give way to it.
-const NAME_MIN: f32 = 140.0;
+/// The narrowest the name column gets before Version and Game give way to it: room for the
+/// source and "Out of date" under the name (narrower still, the line truncates).
+const NAME_MIN: f32 = 185.0;
 
 /// Which optional list columns fit beside a readable name: Game goes first, then Version (the
 /// detail panel shows both for the selected addon).

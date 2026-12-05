@@ -13,7 +13,8 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
 
 ### Fixed
 - My Addons: with the detail panel open in a smaller window, addon names no longer shrink to "…" under the
-  version column; the Version and Game columns make room for the name when the list is narrow.
+  version column; the Version and Game columns make room for the name when the list is narrow, and the author,
+  source and "Out of date" under the name shorten instead of running into the next column.
 
 ## [0.2.1] - 2026-11-24
 

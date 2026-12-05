@@ -779,14 +779,14 @@ pub fn meta(parts: &[&str]) -> El {
 }
 
 /// Pieces on one line with a hairline between each two. When space runs short the first piece
-/// truncates (an author's long name) and the rest keep their width.
+/// truncates first (an author's long name), then the rest, so the line never runs past its box.
 pub fn meta_line(parts: Vec<El>) -> El {
     let mut line = row().min_w(0.0).gap(9.0).center_y();
     for (i, part) in parts.into_iter().enumerate() {
         line = if i == 0 {
-            line.child(part.truncate().shrink())
+            line.child(part.truncate().shrink_by(20.0))
         } else {
-            line.child(hairline(12.0)).child(part)
+            line.child(hairline(12.0)).child(part.truncate().shrink())
         };
     }
     line
