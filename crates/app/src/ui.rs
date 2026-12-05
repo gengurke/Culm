@@ -466,12 +466,12 @@ pub fn error_line(e: impl Into<String>, font: TextStyle) -> El {
         )
 }
 
-/// The panel at the right of My Addons and Get Addons: the detail skin, 340 pt wide, `body` scrolling.
+/// The panel at the right of My Addons and Get Addons: the detail skin, `theme::DETAIL_W` wide, `body` scrolling.
 #[track_caller]
 pub fn detail_panel(key: impl Into<String>, body: El) -> El {
     col()
         .key(key)
-        .w(340.0)
+        .w(theme::DETAIL_W)
         .h_full()
         .min_h(0.0)
         .skin(&t().skin.detail)

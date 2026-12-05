@@ -563,3 +563,45 @@ fn f7_6_about_links_the_third_party_licences() {
         .unwrap_or_default();
     assert!(tip.starts_with("Open the licences"), "{tip}");
 }
+
+#[test]
+fn ui_addon_rows_keep_the_name_readable_beside_the_detail_panel() {
+    let mut app = App::mock(loaded);
+    let target = |app: &App, key: &str| {
+        app.rt
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some(key) && !e.exiting)
+            .map(|e| e.target)
+    };
+    let id = app.state().visible_addons()[0].addon.id.clone();
+    let row = format!("addon/{id}");
+    app.tap(&row);
+    assert_eq!(app.state().selected.as_deref(), Some(id.as_str()));
+    // At the default size the Version column stays; at 1100 pt it gives way to the name.
+    for (size, version) in [((1280.0, 800.0), true), ((1100.0, 720.0), false)] {
+        app.rt.set_viewport(size, 1.0);
+        app.frame();
+        let name = target(&app, &format!("{row}/name")).expect("name cell");
+        assert!(
+            name[2] >= 140.0,
+            "{size:?}: the name is {} pt wide",
+            name[2]
+        );
+        let next = match target(&app, &format!("{row}/version")) {
+            Some(v) => v,
+            None => target(&app, "addons/sort/status").expect("status column"),
+        };
+        assert_eq!(app.has(&format!("{row}/version")), version, "{size:?}");
+        assert!(
+            name[0] + name[2] <= next[0],
+            "{size:?}: the name {name:?} runs into the next column {next:?}"
+        );
+        let list = target(&app, "my-addons/list").expect("list");
+        let r = target(&app, &row).expect("row");
+        assert!(
+            r[0] + r[2] <= list[0] + list[2] + 0.5,
+            "{size:?}: the row overflows the list"
+        );
+    }
+}
