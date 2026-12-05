@@ -6,6 +6,11 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
 
 ## [Unreleased]
 
+### Changed
+- Updated the Rune UI framework. On GNOME the header band is Culm's only title bar, with the window buttons your desktop
+  is set to show; on Linux a double click on the header band now always maximizes the window. Theme textures (Hearthwood's
+  wood and stone, Grimoire's parchment, Emberglow's moss) no longer fade on some screens and now fill windows of any size.
+
 ## [0.2.1] - 2026-11-24
 
 Safer installs and updates, and themes that keep their frames.
