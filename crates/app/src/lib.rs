@@ -70,8 +70,8 @@ pub fn spec() -> AppSpec<State> {
 }
 
 /// The app: the window from `spec`, its header band drawn as the titlebar (`view::band`). Where Rune
-/// replaces the native titlebar (Windows, macOS) the window's controls sit over the band; elsewhere
-/// the native frame stays.
+/// replaces the native titlebar (Windows, macOS, GNOME) the window's controls sit over the band;
+/// elsewhere (KDE, X11) the native frame stays.
 pub fn app() -> rune::App<State> {
     rune::App::new(spec())
         .titlebar(rune::Titlebar::new(theme::BAND_H))

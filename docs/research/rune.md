@@ -41,7 +41,7 @@ The repo's guidance (README "Add it" and crates/rune/README "Depending on Rune")
 1. Add Rune as a git dependency pinned to a `dev` revision. Do not vendor it, and do not depend on the branch.
 2. Copy **every entry of Rune's root `[patch.crates-io]`** into your own workspace root, at the **same rev**. Cargo does not inherit `[patch]` from a dependency.
    - This is not optional: issue #850 says Rune no longer builds without the winit patch.
-   - The five entries are `winit`, `parley_engine`, `wgpu-hal`, `accesskit_windows` and `accesskit_macos`. Cargo finds each one by package name inside the git repo, under `vendor/`.
+   - Culm's root `Cargo.toml` lists them (nine at the pinned rev). Cargo finds each one by package name inside the git repo, under `vendor/`.
 3. Start from `examples/hello` and check your work headlessly.
 4. When you bump the rev, re-read Rune's root `Cargo.toml` at the new rev. Use the same rev everywhere, and add any new patch entries.
 
