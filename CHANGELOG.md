@@ -11,6 +11,11 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
   is set to show; on Linux a double click on the header band now always maximizes the window. Theme textures (Hearthwood's
   wood and stone, Grimoire's parchment, Emberglow's moss) no longer fade on some screens and now fill windows of any size.
 
+### Fixed
+- My Addons: with the detail panel open in a smaller window, addon names no longer shrink to "…" under the
+  version column; the Version and Game columns make room for the name when the list is narrow, and the author,
+  source and "Out of date" under the name shorten instead of running into the next column.
+
 ## [0.2.1] - 2026-11-24
 
 Safer installs and updates, and themes that keep their frames.

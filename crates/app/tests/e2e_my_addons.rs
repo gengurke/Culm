@@ -334,6 +334,8 @@ fn f3_3_channel_change_rechecks_only_that_addon() {
         serde_json::json!([1]),
         "only Ace is asked"
     );
+    // Beside the panel the row has no room for the Version column.
+    app.tap("detail/close");
     assert!(app.shows_in(&app.row("Ace", ""), "1.0 → 1.2-beta"));
     assert!(!app.shows("Update check failed"));
 }

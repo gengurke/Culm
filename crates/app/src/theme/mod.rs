@@ -316,6 +316,8 @@ pub const FAMILIES: (&str, &str) = ("Inter", "JetBrains Mono");
 
 // Layout metrics, the same in every theme.
 pub const SIDEBAR_W: f32 = 240.0;
+/// The detail panel at the right of My Addons and Get Addons.
+pub const DETAIL_W: f32 = 340.0;
 pub const BAND_H: f32 = 64.0;
 pub const PAD: f32 = 32.0;
 pub const ROW_H: f32 = 56.0;

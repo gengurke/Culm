@@ -15,8 +15,39 @@ const VERSION_W: f32 = 180.0;
 const GAME_W: f32 = 72.0;
 const STATUS_W: f32 = 140.0;
 const ACTION_W: f32 = 92.0;
+const TILE_W: f32 = 36.0;
+const GAP: f32 = 12.0;
+/// The narrowest the name column gets before Version and Game give way to it: room for the
+/// source and "Out of date" under the name (narrower still, the line truncates).
+const NAME_MIN: f32 = 185.0;
 
-pub fn page(s: &State) -> El {
+/// Which optional list columns fit beside a readable name: Game goes first, then Version (the
+/// detail panel shows both for the selected addon).
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Columns {
+    Basic,
+    Version,
+    All,
+}
+
+impl Columns {
+    /// For a window `window_w` wide, with or without the detail panel beside the list.
+    fn fit(window_w: f32, detail: bool) -> Self {
+        let list = window_w - theme::SIDEBAR_W - if detail { theme::DETAIL_W } else { 0.0 };
+        // Padding, tile, status and action, and the gaps between them and the name.
+        let fixed = 2.0 * (theme::PAD - 8.0) + TILE_W + STATUS_W + ACTION_W + 3.0 * GAP;
+        let spare = list - fixed - NAME_MIN;
+        if spare >= VERSION_W + GAME_W + 2.0 * GAP {
+            Columns::All
+        } else if spare >= VERSION_W + GAP {
+            Columns::Version
+        } else {
+            Columns::Basic
+        }
+    }
+}
+
+pub fn page(s: &State, window_w: f32) -> El {
     let n = s.update_count();
     let installed = s.addons.len();
     let unchecked = s.not_checked_count();
@@ -63,13 +94,15 @@ pub fn page(s: &State) -> El {
     let body = if s.addons.is_empty() && s.job != Job::Idle {
         busy(s)
     } else {
+        let selected = s.selected.as_deref().and_then(|id| s.addon(id));
+        let cols = Columns::fit(window_w, selected.is_some());
         let mut main = row()
             .key("my-addons/body")
             .grow(1.0)
             .min_h(0.0)
             .w_full()
-            .child(list(s));
-        if let Some(a) = s.selected.as_deref().and_then(|id| s.addon(id)) {
+            .child(list(s, cols));
+        if let Some(a) = selected {
             main = main.child(detail(s, a));
         }
         main
@@ -174,10 +207,6 @@ fn busy(s: &State) -> El {
         .child(text(label).font(t().ty.body).color(p.text_dim))
 }
 
-fn compact(s: &State) -> bool {
-    s.selected.is_some()
-}
-
 /// A column header. Sortable ones (`by`) are buttons: a press orders by the column or flips the
 /// order, and the active one shows a chevron (up: ascending). Version is not sortable: versions are
 /// each author's own strings, and whether one is outdated is what Status sorts by.
@@ -218,23 +247,25 @@ fn column(s: &State, label: &str, by: Option<SortBy>) -> El {
         .child(icon(chevron, 12.0).color(if on { p.accent } else { p.accent.alpha(0.0) }))
 }
 
-fn header(s: &State) -> El {
+fn header(s: &State, cols: Columns) -> El {
     let mut r = row()
         .key("my-addons/header")
         .w_full()
         .h(36.0)
         .px(theme::PAD - 8.0)
-        .gap(12.0)
+        .gap(GAP)
         .center_y()
         .skin(&t().skin.list_header)
-        .child(el().w(36.0))
+        .child(el().w(TILE_W))
         .child(
             row()
                 .grow(1.0)
                 .child(column(s, "Addon", Some(SortBy::Name))),
-        )
-        .child(row().w(VERSION_W).child(column(s, "Version", None)));
-    if !compact(s) {
+        );
+    if cols >= Columns::Version {
+        r = r.child(row().w(VERSION_W).child(column(s, "Version", None)));
+    }
+    if cols == Columns::All {
         r = r.child(row().w(GAME_W).child(column(s, "Game", Some(SortBy::Game))));
     }
     r.child(
@@ -245,7 +276,7 @@ fn header(s: &State) -> El {
     .child(el().w(ACTION_W))
 }
 
-fn list(s: &State) -> El {
+fn list(s: &State, cols: Columns) -> El {
     let visible = s.visible_addons();
     let rows: El = if visible.is_empty() {
         // Nothing installed is not a filter miss.
@@ -273,7 +304,7 @@ fn list(s: &State) -> El {
                 visible.len(),
                 theme::ROW_H,
                 |s: &State, i| Cow::Owned(format!("addon/{}", s.visible_addons()[i].addon.id)),
-                |s: &State, i| addon_row(s, s.visible_addons()[i]),
+                move |s: &State, i| addon_row(s, s.visible_addons()[i], cols),
             )
     };
     col()
@@ -282,7 +313,7 @@ fn list(s: &State) -> El {
         .min_w(0.0)
         .h_full()
         .min_h(0.0)
-        .child(header(s))
+        .child(header(s, cols))
         .child(ui::scroll(
             col()
                 .key("my-addons/scroll")
@@ -293,7 +324,7 @@ fn list(s: &State) -> El {
         ))
 }
 
-fn addon_row(s: &State, a: &AddonUi) -> El {
+fn addon_row(s: &State, a: &AddonUi, cols: Columns) -> El {
     let (th, p) = (t(), pal());
     let addon = &a.addon;
     let id = addon.id.clone();
@@ -306,7 +337,7 @@ fn addon_row(s: &State, a: &AddonUi) -> El {
         .w_full()
         .h(theme::ROW_H)
         .px(theme::PAD - 8.0)
-        .gap(12.0)
+        .gap(GAP)
         .center_y()
         .skin(if selected {
             &th.skin.row_selected
@@ -328,12 +359,13 @@ fn addon_row(s: &State, a: &AddonUi) -> El {
     r = r
         .child(ui::addon_tile(
             &addon.name,
-            36.0,
+            TILE_W,
             s.thumb(addon.thumbnail_url.as_deref()),
             format!("addon/{id}/thumb"),
         ))
         .child(
             col()
+                .key(format!("addon/{id}/name"))
                 .grow(1.0)
                 .min_w(0.0)
                 .gap(3.0)
@@ -344,9 +376,15 @@ fn addon_row(s: &State, a: &AddonUi) -> El {
                         .truncate(),
                 )
                 .child(meta_line(s, a, provider)),
-        )
-        .child(version_cell(a).w(VERSION_W));
-    if !compact(s) {
+        );
+    if cols >= Columns::Version {
+        r = r.child(
+            version_cell(a)
+                .key(format!("addon/{id}/version"))
+                .w(VERSION_W),
+        );
+    }
+    if cols == Columns::All {
         let old = out_of_date_help(s, a).is_some();
         r = r.child(
             text(addon.game_version.clone().unwrap_or_else(|| "—".into()))

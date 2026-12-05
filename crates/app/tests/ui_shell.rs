@@ -563,3 +563,52 @@ fn f7_6_about_links_the_third_party_licences() {
         .unwrap_or_default();
     assert!(tip.starts_with("Open the licences"), "{tip}");
 }
+
+#[test]
+fn ui_addon_rows_keep_the_name_readable_beside_the_detail_panel() {
+    let mut app = App::mock(loaded);
+    let target = |app: &App, key: &str| {
+        app.rt
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some(key) && !e.exiting)
+            .map(|e| e.target)
+    };
+    // An out-of-date addon has the longest line under its name: author, source, "Out of date".
+    app.tap("my-addons/filter");
+    app.type_text("moveanything");
+    let row = "addon/moveanything";
+    app.tap(row);
+    assert_eq!(app.state().selected.as_deref(), Some("moveanything"));
+    // Wide, the Version column stays; narrower, it gives way to the name, down to the 960 pt
+    // minimum less the panel's room (#145).
+    for (size, version) in [
+        ((1600.0, 900.0), true),
+        ((1280.0, 800.0), false),
+        ((1072.0, 720.0), false),
+    ] {
+        app.rt.set_viewport(size, 1.0);
+        app.frame();
+        let name = target(&app, &format!("{row}/name")).expect("name cell");
+        assert!(
+            name[2] >= 140.0,
+            "{size:?}: the name is {} pt wide",
+            name[2]
+        );
+        assert_eq!(app.has(&format!("{row}/version")), version, "{size:?}");
+        let next = match target(&app, &format!("{row}/version")) {
+            Some(v) => v,
+            None => target(&app, "addons/sort/status").expect("status column"),
+        };
+        assert!(
+            name[0] + name[2] <= next[0],
+            "{size:?}: the name {name:?} runs into the next column {next:?}"
+        );
+        // The line under the name ends inside its cell, never under the next column.
+        let late = target(&app, &format!("{row}/out-of-date")).expect("out-of-date mark");
+        assert!(
+            late[0] + late[2] <= name[0] + name[2] + 0.5,
+            "{size:?}: \"Out of date\" {late:?} runs past the name {name:?}"
+        );
+    }
+}

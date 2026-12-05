@@ -25,7 +25,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         (Screen::Swatches, _) => swatches::page(s),
         (_, None) if s.job == Job::Booting || s.job == Job::Scanning => loading_page(s),
         (_, None) => onboarding_page(),
-        (Screen::MyAddons, Some(_)) => my_addons::page(s),
+        (Screen::MyAddons, Some(_)) => my_addons::page(s, cx.window_size().0),
         (Screen::GetAddons, Some(_)) => get_addons::page(s),
         (Screen::Maintenance, Some(_)) => maintenance::page(s),
     };
