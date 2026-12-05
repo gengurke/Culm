@@ -2,7 +2,7 @@
 
 Researched 2026-11-15 from `https://github.com/anomalyco/rune`, branch `dev`.
 
-**Pinned rev: `b39e1b4d326e323e971b86b8f105d3df53d4642c`** (dev HEAD, 2026-11-21 03:26 -0600, "fix(rune-kit): display math wakes and rebuilds only what a finished render changes (#1317)"; bumped from `8fbc3951`). The root `Cargo.toml` holds the rev; this line only records when the notes were last checked against it.
+**Pinned rev: `44ad1aa35e298389b464441b7138ee5fb88bfe30`** (dev HEAD, 2026-12-05 22:49 +1000, "feat(rune-perf-monitor): add host sub-spans, lazy export ring, and JSON writer (#3866)"; bumped from `b39e1b4d`). The root `Cargo.toml` holds the rev; this line only records when the notes were last checked against it.
 
 Main sources in the repo: `README.md`, `AGENTS.md`, `crates/rune/README.md` (the ~3000-line framework guide), `crates/rune-kit/README.md`, `examples/hello`, `examples/todo`, `examples/background`, `CHANGELOG.md`, and the root `Cargo.toml` (`[patch.crates-io]`).
 
@@ -41,7 +41,7 @@ The repo's guidance (README "Add it" and crates/rune/README "Depending on Rune")
 1. Add Rune as a git dependency pinned to a `dev` revision. Do not vendor it, and do not depend on the branch.
 2. Copy **every entry of Rune's root `[patch.crates-io]`** into your own workspace root, at the **same rev**. Cargo does not inherit `[patch]` from a dependency.
    - This is not optional: issue #850 says Rune no longer builds without the winit patch.
-   - The five entries are `winit`, `parley_engine`, `wgpu-hal`, `accesskit_windows` and `accesskit_macos`. Cargo finds each one by package name inside the git repo, under `vendor/`.
+   - Culm's root `Cargo.toml` lists them (nine at the pinned rev). Cargo finds each one by package name inside the git repo, under `vendor/`.
 3. Start from `examples/hello` and check your work headlessly.
 4. When you bump the rev, re-read Rune's root `Cargo.toml` at the new rev. Use the same rev everywhere, and add any new patch entries.
 
@@ -217,7 +217,7 @@ There is no router. Keep an `enum Screen { MyAddons, GetAddons, Settings }` in s
 | Persisting settings | `rune::prefs::Prefs::open("app.id")`: `get::<T>(k)`, `set(k, &v)`. JSON at `$XDG_CONFIG_HOME/<id>/prefs.json`, written atomically (temp file + rename). `Prefs::memory()` for tests; `RUNE_PREFS_DIR` overrides the location. | Small settings only. Store the addon DB as your own serde JSON in `AppDirs::data()`, written on a worker thread. |
 | System tray | `rune::Tray::new(TraySpec::new(id, title, TrayIcon::rgba(w, h, px)).menu(vec![TrayItem::action("quit", "Quit")]), \|ev\| ..)`: StatusNotifierItem over D-Bus (default `dbus` feature), Linux and Windows only | GNOME needs an extension to show it. The callback runs on the tray's thread, so forward events with `AppHandle::update`. Combine with `App::keep_running()`. |
 | Notifications | `rune-notify`: **macOS and Windows only**; `available()` is false on Linux | On Linux, use the `notify-rust` crate, or skip notifications and use in-app `Toast`. |
-| Window management | `App::keep_running/windowless`; `AppHandle::{open, show, hide, focus, close, minimize, quit, update, is_visible}`; `tx.resize_window/center_window/set_title/toggle_maximized`; `WindowOptions { min_size, max_size, resizable, borderless, always_on_top, visible, transparent, .. }`; `App::titlebar(Titlebar::new(h))` for a custom title bar; `.window_drag()` regions | Placement and topmost are no-ops on Wayland. A custom titlebar on GNOME is buggy (#993). |
+| Window management | `App::keep_running/windowless`; `AppHandle::{open, show, hide, focus, close, minimize, quit, update, is_visible}`; `tx.resize_window/center_window/set_title/toggle_maximized`; `WindowOptions { min_size, max_size, resizable, borderless, always_on_top, visible, transparent, .. }`; `App::titlebar(Titlebar::new(h))` for a custom title bar; `.window_drag()` regions | Placement and topmost are no-ops on Wayland. On GNOME Rune draws the frame itself; elsewhere on Linux the native frame stays unless `Titlebar::own_frame(true)`. |
 | Single instance | `rune::single_instance(brand::APP_ID)` first in `main`: Windows and Linux; returns false when another instance runs (it forwards args/links and raises the window) | |
 | Images (addon thumbnails) | `ImageCache` (`file`, `rgba`, `load` bytes); native `url` takes only paths or `file:` | Download the bytes yourself, then call `ImageCache::load(bytes)` or write to cache and use `file`. |
 | Clipboard | `tx.copy(text)`, `tx.read_clipboard(..)` | |
@@ -386,8 +386,12 @@ Window class / app id: call `rune::set_app_id(brand::APP_ID)` (`"dev.culm.app"`)
   - The tray needs a StatusNotifier host (GNOME needs an extension).
   - No notifications from `rune-notify`.
   - `drop_files`, window placement and topmost don't work on Wayland.
-  - `App::titlebar` on GNOME gives a grey Adwaita bar (#993).
-  - No app-drawn frame or edge resizing yet (#915).
+  - `App::titlebar`: on GNOME (Wayland without `xdg-decoration`) Rune draws the caption buttons from the desktop's
+    button layout and resizes from a band inside the edges (no shadow, square corners); on KDE, Sway, Hyprland and X11
+    the native frame stays unless `Titlebar::own_frame(true)` (#591). `Titlebar::controls(false)` hides the system
+    caption buttons everywhere for app-drawn ones; borderless windows resize through `El::window_resize(ResizeEdge)`.
+  - `.window_drag()` starts the move only after 8 points of pointer movement on Linux (immediately on Windows and
+    macOS), so a stationary double click maximizes.
   - Rune #898 (still open) says a wheel notch jumps its whole distance on Linux, and trackpad scrolls stop dead on
     lift and at list ends; Culm's CHANGELOG 0.2.0 reports a notched mouse wheel scrolling smoothly on Windows and
     Linux after a Rune update.

@@ -18,7 +18,7 @@ use rune::{Cursor, Cx, El, Icon, Tx, col, el, icon, row, text};
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     theme::begin(s, cx.chrome_insets());
     cx.help_look(ui::help_look());
-    // The Windows caption buttons sit on the band, which takes the frame's palette.
+    // The caption buttons Rune draws (Windows, GNOME) sit on the band, which takes the frame's palette.
     cx.caption_color(theme::framed(|| pal().text));
     let page = match (s.screen, s.installation()) {
         (Screen::Settings, _) => settings::page(s),

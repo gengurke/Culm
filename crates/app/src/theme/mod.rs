@@ -654,9 +654,6 @@ pub struct Corners {
     pub color: Color,
 }
 
-/// The largest box a texture covers, in points.
-const COVER: (f32, f32) = (2048.0, 1536.0);
-
 pub trait SurfaceExt {
     /// Paints `s` on this box. Call it before adding children: texture and ornaments are
     /// pinned children that must sit under the content.
@@ -703,27 +700,17 @@ impl SurfaceExt for El {
             && let Some(img) = texture(tex)
         {
             // Tiles over the fill, which stays the fallback: a pending image paints nothing (AGENTS.md).
-            // shortcut: covers boxes up to COVER points; past that the plain fill shows.
             let at = Some(inner);
             let r = (s.radius - inner).max(0.0);
             let (w, h) = tex.size();
-            let (w, h) = (w as f32, h as f32);
-            let mut layer = el()
-                .pin(at, at, at, at)
-                .radius(r)
-                .clip_rounded(r)
-                .opacity(a)
-                .a11y_hidden();
-            for y in 0..(COVER.1 / h).ceil() as usize {
-                for x in 0..(COVER.0 / w).ceil() as usize {
-                    layer = layer.child(
-                        el().absolute(x as f32 * w, y as f32 * h)
-                            .size(w, h)
-                            .pixels(img.pixels()),
-                    );
-                }
-            }
-            e = e.child(layer);
+            e = e.child(
+                el().pin(at, at, at, at)
+                    .radius(r)
+                    .clip_rounded(r)
+                    .opacity(a)
+                    .a11y_hidden()
+                    .pixels_tile(img.pixels(), [w as f32, h as f32]),
+            );
         }
         if let Some(c) = s.corners {
             let (i, far) = (Some(c.inset), None);

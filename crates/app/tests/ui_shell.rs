@@ -491,27 +491,33 @@ fn ui_the_header_band_is_the_titlebar() {
             .unwrap_or_else(|| panic!("no element keyed {key}"))
             .target
     };
-    let press = |app: &mut App, (x, y): (f32, f32)| {
+    // A press that moves `by` points before its release. Linux starts the window move only
+    // once the pointer has moved 8 points; Windows and macOS on the press.
+    let press = |app: &mut App, (x, y): (f32, f32), by: f32| {
         app.rt.pointer_move(x, y);
         app.rt.pointer_down(x, y);
+        app.rt.pointer_move(x + by, y);
         let action = app.rt.take_titlebar_action();
-        app.rt.pointer_up(x, y);
+        app.rt.pointer_up(x + by, y);
         app.frame();
         action
     };
     let band = target(&app, "band");
     let empty = (band[0] + band[2] * 0.6, band[1] + band[3] / 2.0);
-    // Its empty parts and the sidebar's brand block move the window; a double press maximizes.
-    assert_eq!(press(&mut app, empty), Some(TitlebarAction::Drag));
-    assert_eq!(press(&mut app, empty), Some(TitlebarAction::DoubleClick));
-    let brand = target(&app, "brand");
+    // A double press on its empty parts maximizes; dragging them or the sidebar's brand block
+    // moves the window.
+    press(&mut app, empty, 0.0);
     assert_eq!(
-        press(&mut app, (brand[0] + 4.0, brand[1] + brand[3] / 2.0)),
-        Some(TitlebarAction::Drag)
+        press(&mut app, empty, 0.0),
+        Some(TitlebarAction::DoubleClick)
     );
+    let brand = target(&app, "brand");
+    let brand = (brand[0] + 4.0, brand[1] + brand[3] / 2.0);
+    assert_eq!(press(&mut app, brand, 10.0), Some(TitlebarAction::Drag));
+    assert_eq!(press(&mut app, empty, 10.0), Some(TitlebarAction::Drag));
     // Buttons on it keep their presses.
     let update_all = app.rt.find("my-addons/update-all").expect("Update all");
-    assert_eq!(press(&mut app, update_all), None);
+    assert_eq!(press(&mut app, update_all, 10.0), None);
 
     // Its own content keeps clear of the window's controls (macOS traffic lights at the leading
     // edge, Windows caption buttons at the trailing edge).
