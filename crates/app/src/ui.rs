@@ -139,6 +139,39 @@ pub fn icon_button(
         .child(icon(theme::glyph(glyph), 16.0).color(sk.ink))
 }
 
+/// A window button on the band (F7.8): a `theme::CAPTION_W` square in `sk` (the skin's `caption` or
+/// `caption_close`) with its glyph in `sk.ink`. Out of the tab order, as the system's are; a press acts
+/// once released over it, and dragging off shows that it won't. Dimmed with `help` saying why when
+/// it can't run.
+pub fn caption_button(
+    key: &str,
+    label: String,
+    help: &str,
+    glyph: &'static Icon,
+    sk: &Surface,
+    enabled: bool,
+    f: impl Fn(&mut State, &mut Tx) + 'static,
+) -> El {
+    let b = el()
+        .key(key)
+        .role("button")
+        .label(label)
+        .help(help)
+        .focusable(false)
+        .size(theme::CAPTION_W, theme::CAPTION_W)
+        .center()
+        .skin(sk)
+        .child(icon(theme::glyph(glyph), 16.0).color(sk.ink));
+    if enabled {
+        b.press(press_of(sk))
+            .hover_tracks_bounds()
+            .cursor(Cursor::Pointer)
+            .on_press_tx(f)
+    } else {
+        b.hover(Color::TRANSPARENT).disabled(true).opacity(DISABLED)
+    }
+}
+
 /// What a status tag means; its colour and glyph come from the theme.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Mark {

@@ -45,8 +45,8 @@ jobs:
         run: |
           cargo build --locked
           mkdir -p snaps
-          for scene in my-addons get-addons-detail settings maintenance my-addons@grimoire; do
-            target/debug/culm --snap "snaps/$scene.png" --size 1280x800 --scene "$scene"
+          for scene in my-addons get-addons-detail settings maintenance my-addons@grimoire window-buttons; do
+            target/debug/culm --snap "snaps/$scene.png" --size 1280x800 --scene "$scene" --settle
           done
       - uses: actions/upload-artifact@v7
         if: always()

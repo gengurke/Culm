@@ -137,6 +137,8 @@ A `Surface` has these fields:
 | `ghost` | quiet buttons: no frame, a hover wash | `ink`, `border`, `hover` |
 | `danger` | buttons that delete (Remove, Clean) | all |
 | `icon_button` | glyph-only buttons (close the detail, show the key, toast close) | `ink`, `radius`, `hover`, `press` |
+| `caption` | the window's minimize and maximize/restore buttons on the band, when Culm draws them (F7.8); `theme::CAPTION_W` squares, glyph in `ink` | all; `ink` 3:1 on the band |
+| `caption_close` | the window's close button beside them; its `hover` usually warns in the danger tone | all; `ink` 3:1 on the band |
 | `input` | text fields; its radius rounds the kit's dropdowns and sliders | all |
 | `toggle` | an unselected class chip or source row; its shape also draws the sidebar's update count | all but `ink` (unselected text is `text_dim`) |
 | `toggle_on` | the selected class chip, source row or segment | all; `ink` colours its text |
@@ -149,7 +151,12 @@ A `Surface` has these fields:
 | `glyphs` | `(stock, own)` glyph swaps, looked up by `theme::glyph` | — |
 
 `Skin::base(&p, radius)` fills `window`, `toolbar`, `list_header`, `row`, `nav`, `nav_active`, `ghost`, `danger`,
-`icon_button`, `toggle` and `kbd` from the palette, with `radius` on the small controls.
+`icon_button`, `caption`, `caption_close`, `toggle` and `kbd` from the palette, with `radius` on the small controls.
+
+The window buttons sit on the band, so a frame theme sets `caption` and `caption_close` from the frame's palette
+(Grimoire takes them from `Skin::base` over its frame palette); their glyphs are the stock `icons::WINDOW_MINIMIZE`,
+`WINDOW_MAXIMIZE`, `WINDOW_RESTORE` and `WINDOW_CLOSE`, swapped through `Skin::glyphs` like any other. Views never ask
+whether they show: `view/window_buttons.rs` decides from the setting and the window, so a theme only styles them.
 
 ## Surface recipes
 

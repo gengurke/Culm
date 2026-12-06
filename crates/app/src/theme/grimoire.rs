@@ -226,6 +226,7 @@ static FRAME: LazyLock<Theme> = LazyLock::new(|| {
         busy: Tone { ink: h("#f0c050"), soft: h("#f0c050").alpha(0.18), line: h("#f0c050").alpha(0.4) },
     };
     let ps = &page.skin;
+    let frame_base = Skin::base(&p, 2.0);
     let skin = Skin {
         window: Surface { fill: p.bg, ink: p.text, ..Default::default() },
         // Dark stone with a gilded inner edge where it meets the pages.
@@ -274,6 +275,9 @@ static FRAME: LazyLock<Theme> = LazyLock::new(|| {
         primary: ps.primary.clone(),
         secondary: ps.secondary.clone(),
         kbd: Surface { ink: p.text_muted, border: Some(Border::all(1.0, gold.alpha(0.35))), radius: 2.0, ..Default::default() },
+        // The window buttons sit on the banner: the frame's palette, not the pages'.
+        caption: frame_base.caption,
+        caption_close: frame_base.caption_close,
         ..ps.clone()
     };
     Theme {

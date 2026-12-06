@@ -1,7 +1,9 @@
 //! The real [`Backend`]: `addon-core` over the app's own folders and prefs. Everything here runs
 //! on workers; the stored addon lists are read-modify-written under one lock.
 
-use crate::backend::{AddonOrder, Backend, Backup, Found, Maintenance, Settings, Warned};
+use crate::backend::{
+    AddonOrder, Backend, Backup, Found, Maintenance, Settings, Warned, WindowButtons,
+};
 use crate::brand;
 use crate::theme::ThemeId;
 use crate::ui::bytes;
@@ -124,6 +126,24 @@ const CHANNEL: &str = "default_channel";
 const INSTALLATION: &str = "installation";
 const THEME: &str = "theme";
 const ADDON_ORDER: &str = "addon_order";
+const WINDOW_BUTTONS: &str = "window_buttons";
+
+/// The window buttons choice as saved, read before the window opens: on Linux the window's frame is
+/// chosen then (F7.8). Headless runs and a missing or unknown value give the default.
+pub fn saved_window_buttons() -> WindowButtons {
+    // `rune::is_headless`, not `tooling::headless_run`: this runs before `App::run` parses the flags.
+    if rune::is_headless() {
+        return WindowButtons::default();
+    }
+    window_buttons_in(&Prefs::open(brand::APP_ID))
+}
+
+fn window_buttons_in(prefs: &Prefs) -> WindowButtons {
+    prefs
+        .get::<String>(WINDOW_BUTTONS)
+        .map(|id| WindowButtons::from_id(&id))
+        .unwrap_or_default()
+}
 
 impl CoreBackend {
     pub fn new(c: Config) -> CoreBackend {
@@ -282,6 +302,7 @@ impl Backend for CoreBackend {
                 .get::<String>(ADDON_ORDER)
                 .map(|id| AddonOrder::from_id(&id))
                 .unwrap_or_default(),
+            window_buttons: window_buttons_in(&prefs),
         }
     }
 
@@ -298,6 +319,7 @@ impl Backend for CoreBackend {
         }
         prefs.set(THEME, s.theme.id())?;
         prefs.set(ADDON_ORDER, &s.addon_order.id())?;
+        prefs.set(WINDOW_BUTTONS, s.window_buttons.id())?;
         Ok(())
     }
 

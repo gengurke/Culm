@@ -322,6 +322,11 @@ pub const BAND_H: f32 = 64.0;
 pub const PAD: f32 = 32.0;
 pub const ROW_H: f32 = 56.0;
 pub const CONTROL_H: f32 = 32.0;
+/// The window buttons Culm draws on the band (F7.8): each a square this wide, apart by `CAPTION_GAP`.
+pub const CAPTION_W: f32 = 30.0;
+pub const CAPTION_GAP: f32 = 4.0;
+/// From the last window button to the band's right edge.
+pub const CAPTION_EDGE: f32 = 16.0;
 
 /// The named surfaces views and components paint with.
 #[derive(Clone)]
@@ -364,6 +369,11 @@ pub struct Skin {
     pub danger: Surface,
     /// Glyph-only buttons (close the detail, show the key, toast close); the glyph takes `ink`.
     pub icon_button: Surface,
+    /// The window's minimize and maximize buttons on the band, when Culm draws them (F7.8); the glyph
+    /// takes `ink`. Built inside the frame, so a frame theme sets it from the frame's palette.
+    pub caption: Surface,
+    /// The window's close button beside them; its hover usually warns in the danger tone.
+    pub caption_close: Surface,
     /// Text fields (search, API key); its radius also rounds the kit's dropdowns and sliders.
     pub input: Surface,
     /// An unselected toggle (Get Addons' class chips, the source rows); also the shape of the
@@ -390,7 +400,7 @@ pub struct Skin {
 impl Skin {
     /// Every surface with its slot name, so nothing that reads them all (textures, the swatches
     /// screen) misses a slot added later.
-    pub fn surfaces(&self) -> [(&'static str, &Surface); 24] {
+    pub fn surfaces(&self) -> [(&'static str, &Surface); 26] {
         let Skin {
             window,
             sidebar,
@@ -410,6 +420,8 @@ impl Skin {
             ghost,
             danger,
             icon_button,
+            caption,
+            caption_close,
             input,
             toggle,
             tile,
@@ -439,6 +451,8 @@ impl Skin {
             ("ghost", ghost),
             ("danger", danger),
             ("icon_button", icon_button),
+            ("caption", caption),
+            ("caption_close", caption_close),
             ("input", input),
             ("toggle", toggle),
             ("tile", tile),
@@ -513,6 +527,19 @@ impl Skin {
                 ink: p.text_muted,
                 radius,
                 hover: p.hover,
+                ..blank()
+            },
+            caption: Surface {
+                ink: p.text,
+                radius,
+                hover: p.hover,
+                ..blank()
+            },
+            caption_close: Surface {
+                ink: p.text,
+                radius,
+                hover: p.danger.soft,
+                press: p.danger.ink.alpha(0.3),
                 ..blank()
             },
             input: blank(),

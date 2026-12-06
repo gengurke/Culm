@@ -279,6 +279,24 @@ in the theme's tones, gilded on the active chip, around a disc showing the origi
   (`f7_7_log_rotates_keeps_recent_errors_hides_the_user_and_records_crashes`,
   `f7_7_copy_debug_info_leaves_out_the_key_and_the_user_name`)
 
+- **F7.8 Window buttons** ✅ — Settings → Appearance → "Window buttons: System | Theme" (prefs `window_buttons`,
+  default System; not offered on macOS, which keeps its traffic lights). Theme: Culm draws minimize, maximize (restore
+  while maximized) and close at the band's right end in the skin's `caption`/`caption_close` (`view/window_buttons.rs`,
+  `Titlebar::controls(false)`), with Rune's accessible names, tooltips, out of the tab order like the system's; a button
+  the window manager forbids (`Cx::window_actions`) is dimmed and says why; full screen hides them. Windows and GNOME
+  switch at once. KDE, other desktops that draw their own frame and X11 pick the frame when the window opens (the saved
+  choice is read before it, `core_backend::saved_window_buttons`, then `Titlebar::own_frame`), so there Settings offers
+  "Restart" (`Tx::relaunch`) until Rune's frame is in place; Rune's frame has no shadow and square corners for now.
+  Back to System there, Rune's frame stays with Rune's buttons until the next start, and with `RUNE_LINUX_FRAME=0`
+  (a debugging switch) Theme keeps the desktop's frame. Culm's buttons appear only once the system's have left
+  (`Cx::chrome_insets`), so the two sets never show at once.
+  Theme mode gives up what only the system's buttons have: Windows 11's snap layouts over maximize and GNOME's
+  `button-layout` (Culm's sit at the right). Scene `window-buttons` (shows them where headless runs model the band as
+  titlebar: Windows). (`f7_8_window_buttons_choice_applies_and_survives_restart`,
+  `f7_8_culm_buttons_sit_at_the_bands_right_end`, `f7_8_culm_buttons_wait_for_the_systems_to_leave`, `f7_8_buttons_follow_the_window_and_explain_themselves`,
+  `f7_8_a_desktop_drawn_frame_waits_for_a_restart`, `f7_8_every_theme_draws_readable_window_buttons`,
+  `f7_8_macos_keeps_its_traffic_lights`)
+
 ## F8 Releases
 - **F8.1 Versioning** ✅ — SemVer, 0.x while in beta; user-visible changes go into `CHANGELOG.md` under "Unreleased".
 - **F8.2 CI** ✅ — `.github/workflows/ci.yml` runs `cargo fmt --check`, `cargo clippy --all-targets -D warnings` and
@@ -352,5 +370,5 @@ to maximize (macOS: the system's titlebar double-click setting) (`.window_drag()
 titlebar (`App::titlebar`, `addon_app::app`): Windows gets Rune's minimize, maximize and close buttons over its right end in
 the theme's text colour (`Cx::caption_color`), macOS the traffic lights at its left, GNOME the buttons its desktop layout
 names (round, same colour; the window resizes from just inside its edges); band and brand keep clear of them
-(`Cx::chrome_insets`). KDE, other Linux desktops that draw their own frame and X11 keep the native frame (#16)
-(`ui_the_header_band_is_the_titlebar`).
+(`Cx::chrome_insets`). KDE, other Linux desktops that draw their own frame and X11 keep the native frame unless
+Culm draws the window buttons (F7.8) (`ui_the_header_band_is_the_titlebar`).

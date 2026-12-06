@@ -71,10 +71,12 @@ pub fn spec() -> AppSpec<State> {
 
 /// The app: the window from `spec`, its header band drawn as the titlebar (`view::band`). Where Rune
 /// replaces the native titlebar (Windows, macOS, GNOME) the window's controls sit over the band;
-/// elsewhere (KDE, X11) the native frame stays.
+/// elsewhere (KDE, X11) the native frame stays, unless Culm draws the buttons (F7.8), which the saved
+/// choice says before the window opens (`view::window_buttons::titlebar`).
 pub fn app() -> rune::App<State> {
+    let buttons = core_backend::saved_window_buttons();
     rune::App::new(spec())
-        .titlebar(rune::Titlebar::new(theme::BAND_H))
+        .titlebar(view::window_buttons::titlebar(buttons))
         .on_quit(|s, _| s.flush_saves())
 }
 

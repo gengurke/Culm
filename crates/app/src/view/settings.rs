@@ -1,6 +1,7 @@
 //! Settings: CurseForge key, default channel, installations, about (F7, F1).
 
-use super::{band, band_note};
+use super::{band, band_note, window_buttons};
+use crate::backend::WindowButtons;
 use crate::brand;
 use crate::icons;
 use crate::state::{AppUpdate, Intent, State, dispatch};
@@ -276,7 +277,10 @@ pub fn page(s: &State) -> El {
     for id in ThemeId::ALL {
         themes = themes.child(theme_card(s, *id));
     }
-    let appearance = section("Appearance").child(themes);
+    let mut appearance = section("Appearance").child(themes);
+    if WindowButtons::OFFERED {
+        appearance = appearance.child(window_buttons_row(s));
+    }
 
     let content = col()
         .key("settings")
@@ -305,6 +309,63 @@ pub fn page(s: &State) -> El {
                 .w_full()
                 .child(content),
         ))
+}
+
+/// Who draws minimize, maximize and close (F7.8), with a restart offer while the choice waits for one.
+fn window_buttons_row(s: &State) -> El {
+    const CHOICES: [(WindowButtons, &str, &str); 2] = [
+        (
+            WindowButtons::System,
+            "System",
+            "Your desktop's own buttons, with its extras such as the snap layouts of Windows 11",
+        ),
+        (
+            WindowButtons::Theme,
+            "Theme",
+            "Drawn in the theme's look. On KDE and other desktops that draw their own frame, the window gets a plain frame without a shadow for now",
+        ),
+    ];
+    let choice = ui::segmented(
+        "settings/window-buttons",
+        &CHOICES,
+        s.settings.window_buttons,
+        true,
+        |s: &mut State, c, tx: &mut Tx| dispatch(s, Intent::SetWindowButtons(c), tx),
+    );
+    let setting = setting_row(
+        "Window buttons",
+        "Minimize, maximize and close: your desktop's own, or drawn in the theme's look.",
+        choice,
+    );
+    if !window_buttons::restart_pending() {
+        return setting;
+    }
+    let notice = ui::notice(
+        row()
+            .key("settings/window-buttons/restart-notice")
+            .gap(12.0)
+            .center_y()
+            .child(
+                text("Culm draws its window buttons once it restarts.")
+                    .font(t().ty.note)
+                    .color(pal().text)
+                    .grow(1.0)
+                    .wrap(),
+            )
+            .child(
+                ui::button(
+                    "settings/window-buttons/restart",
+                    "Restart",
+                    Kind::Secondary,
+                    None,
+                    true,
+                    |s, tx| dispatch(s, Intent::Relaunch, tx),
+                )
+                .help("Close Culm and open it again with its own window buttons"),
+            ),
+        ui::Mark::Update,
+    );
+    col().w_full().child(setting).child(notice.mt(4.0).mb(10.0))
 }
 
 /// A picker card: a miniature window painted in that theme's own skin, its name and a line.
