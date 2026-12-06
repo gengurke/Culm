@@ -6,6 +6,12 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
 
 ## [Unreleased]
 
+### Added
+- Settings → Appearance → Window buttons: choose "Theme" to have minimize, maximize and close drawn in your theme's
+  look at the right of the header band (Windows and Linux; macOS keeps its traffic lights). On KDE and other desktops
+  that draw their own window frame, the header band then becomes the only title bar after a restart, and the window
+  has a plain frame without a shadow for now. "System" (the default) keeps your desktop's own buttons.
+
 ### Changed
 - Updated the Rune UI framework. On GNOME the header band is Culm's only title bar, with the window buttons your desktop
   is set to show; on Linux a double click on the header band now always maximizes the window. Theme textures (Hearthwood's

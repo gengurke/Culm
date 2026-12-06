@@ -172,6 +172,29 @@ line_icon!(
     r#"<path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>"#
 );
 
+// The window buttons Culm draws (F7.8): their own stock glyphs, so a theme can swap them apart from
+// `CLOSE` and the rest. Lucide's minus, square and x; restore is two offset squares in its style.
+line_icon!(
+    WINDOW_MINIMIZE,
+    "window-minimize",
+    r#"<path d="M6 12h12"/>"#
+);
+line_icon!(
+    WINDOW_MAXIMIZE,
+    "window-maximize",
+    r#"<rect x="6" y="6" width="12" height="12" rx="1.5"/>"#
+);
+line_icon!(
+    WINDOW_RESTORE,
+    "window-restore",
+    r#"<rect x="5.5" y="9" width="9.5" height="9.5" rx="1.5"/><path d="M9 9V7a1.5 1.5 0 0 1 1.5-1.5H17A1.5 1.5 0 0 1 18.5 7v6.5A1.5 1.5 0 0 1 17 15h-2"/>"#
+);
+line_icon!(
+    WINDOW_CLOSE,
+    "window-close",
+    r#"<path d="M17 7 7 17"/><path d="m7 7 10 10"/>"#
+);
+
 // Class emblems for CurseForge's class categories: our own filled silhouettes (no game art), drawn
 // to read at 12-14 pt inside a class medallion (`ui::class_medal`).
 macro_rules! emblem {

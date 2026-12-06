@@ -6,6 +6,7 @@ mod my_addons;
 mod settings;
 mod swatches;
 mod toasts;
+pub(crate) mod window_buttons;
 
 use crate::brand;
 use crate::icons;
@@ -17,8 +18,9 @@ use rune::{Cursor, Cx, El, Icon, Tx, col, el, icon, row, text};
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     theme::begin(s, cx.chrome_insets());
+    window_buttons::begin(s, cx);
     cx.help_look(ui::help_look());
-    // The caption buttons Rune draws (Windows, GNOME) sit on the band, which takes the frame's palette.
+    // The caption buttons Rune draws (Windows, GNOME, F7.8's System) sit on the band, which takes the frame's palette.
     cx.caption_color(theme::framed(|| pal().text));
     let page = match (s.screen, s.installation()) {
         (Screen::Settings, _) => settings::page(s),
@@ -47,12 +49,18 @@ pub(crate) fn band(title: &str, meta: impl FnOnce() -> Vec<El>, actions: Vec<El>
 
 fn band_in_frame(title: &str, meta: Vec<El>, actions: Vec<El>) -> El {
     let (th, p) = (t(), pal());
+    let buttons = window_buttons::buttons();
+    // Culm's window buttons sit nearer the edge than the page's own actions do.
+    let pr = match buttons {
+        Some(_) => theme::CAPTION_EDGE,
+        None => theme::PAD + theme::chrome().trailing,
+    };
     let mut b = row()
         .key("band")
         .w_full()
         .h(theme::BAND_H)
         .pl(theme::PAD)
-        .pr(theme::PAD + theme::chrome().trailing)
+        .pr(pr)
         .window_drag()
         .gap(14.0)
         .center_y()
@@ -72,8 +80,16 @@ fn band_in_frame(title: &str, meta: Vec<El>, actions: Vec<El>) -> El {
             .child(ui::hairline(18.0))
             .child(ui::meta_line(meta).key("page-meta").shrink());
     }
-    b.child(el().grow(1.0))
-        .child(row().gap(8.0).center_y().children(actions))
+    let has_actions = !actions.is_empty();
+    b = b
+        .child(el().grow(1.0))
+        .child(row().gap(8.0).center_y().children(actions));
+    match buttons {
+        // A hairline sets the page's actions apart from the window's buttons.
+        Some(buttons) if has_actions => b.child(ui::hairline(18.0)).child(buttons),
+        Some(buttons) => b.child(buttons),
+        None => b,
+    }
 }
 
 /// A muted piece of the band's meta line.

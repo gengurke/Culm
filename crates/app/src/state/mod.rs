@@ -16,7 +16,7 @@ pub use get_addons::{
 };
 pub use maintenance::{MaintCard, MaintPhase};
 
-use crate::backend::{AddonOrder, Backend, Backup, Found, Settings, SortBy};
+use crate::backend::{AddonOrder, Backend, Backup, Found, Settings, SortBy, WindowButtons};
 use crate::theme::ThemeId;
 use crate::worker::{self, Msg};
 use addon_core::discover::Entry;
@@ -126,6 +126,10 @@ pub enum Intent {
     SaveApiKey,
     SetDefaultChannel(Channel),
     SetTheme(ThemeId),
+    /// Settings → Appearance: who draws the window's buttons (F7.8).
+    SetWindowButtons(WindowButtons),
+    /// Quit and start again, so a window buttons choice that picks the frame takes effect (F7.8).
+    Relaunch,
     /// A My Addons column header: order by it, or flip the order if it already is (F2.6).
     SortAddons(SortBy),
     /// Settings → About: ask GitHub for a newer app version (F8.4).
@@ -212,15 +216,20 @@ pub struct State {
 
 impl State {
     pub fn new(backend: Arc<dyn Backend>) -> State {
-        // The theme is read before the first frame so the window never flashes the default one;
-        // the rest of the settings come with the boot worker.
-        let theme = backend.load_settings().theme;
+        // The theme and the window buttons are read before the first frame so the window never flashes
+        // the default look or the other buttons (F7.8); the rest of the settings come with the boot worker.
+        let Settings {
+            theme,
+            window_buttons,
+            ..
+        } = backend.load_settings();
         State {
             backend,
             screen: Screen::MyAddons,
             job: Job::Booting,
             settings: Settings {
                 theme,
+                window_buttons,
                 ..Settings::default()
             },
             installations: vec![],
@@ -799,6 +808,12 @@ pub fn dispatch(s: &mut State, intent: Intent, tx: &mut Tx) {
             s.settings.theme = theme;
             s.save_settings();
         }
+        Intent::SetWindowButtons(choice) => {
+            s.settings.window_buttons = choice;
+            s.save_settings();
+        }
+        // `App::on_quit` flushes the saves before the new process starts.
+        Intent::Relaunch => tx.relaunch(),
         Intent::CheckAppUpdate => {
             if !matches!(
                 s.app_update,

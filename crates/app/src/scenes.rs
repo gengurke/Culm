@@ -64,6 +64,11 @@ type Scene = (&'static str, fn(&mut State));
 
 const SCENES: &[Scene] = &[
     ("my-addons", loaded),
+    // Culm's own window buttons on the band (F7.8), where the band is the titlebar.
+    ("window-buttons", |s| {
+        loaded(s);
+        s.settings.window_buttons = backend::WindowButtons::Theme;
+    }),
     ("my-addons-updating", |s| {
         loaded(s);
         set_op(s, "baganator", Op::Downloading(0.42));

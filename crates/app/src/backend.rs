@@ -19,6 +19,44 @@ pub struct Settings {
     pub theme: ThemeId,
     /// My Addons' row order (F2.6).
     pub addon_order: AddonOrder,
+    /// Who draws the window's minimize, maximize and close buttons (F7.8).
+    pub window_buttons: WindowButtons,
+}
+
+/// Who draws the window's minimize, maximize and close buttons (F7.8).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WindowButtons {
+    /// The system's, or Rune's in the system's look where the system draws none.
+    #[default]
+    System,
+    /// Culm's, in the current theme's look.
+    Theme,
+}
+
+impl WindowButtons {
+    /// Whether this OS offers the choice: macOS keeps its traffic lights.
+    pub const OFFERED: bool = !cfg!(target_os = "macos");
+
+    /// The id kept in prefs.
+    pub fn id(self) -> &'static str {
+        match self {
+            WindowButtons::System => "system",
+            WindowButtons::Theme => "theme",
+        }
+    }
+
+    /// The choice stored as `id`; anything unknown is the default.
+    pub fn from_id(id: &str) -> WindowButtons {
+        match id {
+            "theme" => WindowButtons::Theme,
+            _ => WindowButtons::System,
+        }
+    }
+
+    /// Whether Culm draws the buttons on this OS.
+    pub fn drawn_by_culm(self) -> bool {
+        self == WindowButtons::Theme && Self::OFFERED
+    }
 }
 
 /// A My Addons column the list can be ordered by (F2.6).
