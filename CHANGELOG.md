@@ -6,6 +6,10 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
+First-start setup, themed window buttons, and an updated Rune framework.
+
 ### Added
 - A short setup on the first start: Culm shows the game it found and helps you add your free CurseForge key, with a
   button to the CurseForge console and a check that the key works. Skip it with one click; the "Add key" hints and
@@ -124,7 +128,8 @@ First beta, Linux only (AppImage).
 - Updates itself: the AppImage checks for a new version at start and installs it with one click and a restart.
 - The AppImage carries update information, so Gear Lever, AppImageUpdate and AppImageLauncher can update it too.
 
-[Unreleased]: https://github.com/gengurke/Culm/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/gengurke/Culm/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/gengurke/Culm/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/gengurke/Culm/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/gengurke/Culm/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/gengurke/Culm/compare/v0.1.1...v0.1.2
