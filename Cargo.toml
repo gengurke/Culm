@@ -11,25 +11,24 @@ license = "GPL-3.0-or-later"
 # Rune is pre-release: pinned to one commit of the dev branch (fast-forward only, never rewritten).
 # Bump deliberately: same rev everywhere, and re-sync [patch.crates-io] from Rune's root Cargo.toml.
 # Rune's defaults minus `embedded-fonts` (the app brings its own Inter, `theme::FONTS`), minus the web-only
-# `png` and `web-video`, and minus what Culm doesn't use: `audio-decode`, `hunspell` (spell check is opt-in per
-# field) and `wayland-csd-title` (only for windows without `App::titlebar`).
-rune     = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30", default-features = false, features = ["accessibility", "dbus", "metal-backend", "ogg-audio", "svg", "x11"] }
-rune-kit = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
+# `jspi`, `png` and `web-video`, and minus what Culm doesn't use: `audio-decode`, `hunspell` (spell check is
+# opt-in per field) and `wayland-csd-frame`/`wayland-csd-title` (only for windows without `App::titlebar`).
+rune     = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7", default-features = false, features = ["accessibility", "dbus", "metal-backend", "ogg-audio", "svg", "x11"] }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 anyhow = "1"
 
 # Cargo does not inherit [patch] from dependencies: mirror Rune's root [patch.crates-io] at the SAME rev.
 [patch.crates-io]
-wgpu-hal               = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
-naga                   = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
-winit                  = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
-sctk-adwaita           = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
-parley_engine          = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
-accesskit_windows      = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
-accesskit_unix         = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
-accesskit_macos        = { git = "https://github.com/anomalyco/rune", rev = "44ad1aa35e298389b464441b7138ee5fb88bfe30" }
+wgpu-hal               = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
+naga                   = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
+winit                  = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
+parley_engine          = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
+accesskit_windows      = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
+accesskit_unix         = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
+accesskit_macos        = { git = "https://github.com/anomalyco/rune", rev = "105be317a92eb1f86e0dbf113ab6a39add1231c7" }
 
 # Rune's recommendation: full debuginfo makes test builds use huge amounts of RAM.
 [profile.dev]
