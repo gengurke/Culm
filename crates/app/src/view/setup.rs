@@ -6,12 +6,10 @@ use crate::state::{Intent, KeyState, Setup, SetupMode, State, dispatch};
 use crate::theme::{StyleExt, SurfaceExt, pal, t};
 use crate::ui::{self, Kind};
 use addon_core::providers::curseforge::KEY_PAGE;
-use rune::{Cursor, El, Tx, col, el, icon, row, text};
+use rune::{Cursor, El, Tx, col, el, row, text};
 
 const W: f32 = 448.0;
 const PAD: f32 = 24.0;
-/// One of the three pictures: three across the dialog, 12 pt apart.
-const PIC_W: f32 = (W - 2.0 * PAD - 24.0) / 3.0;
 
 /// The popup layer, when it is open: a dimmed full-window ground with the dialog in its middle.
 pub fn layer(s: &State) -> Option<El> {
@@ -51,7 +49,7 @@ pub fn layer(s: &State) -> Option<El> {
     Some(
         el().key("setup/scrim")
             .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-            .fill(p.bg.alpha(0.72))
+            .fill(t().frame_look().pal.bg.alpha(0.62))
             .center()
             .child(dialog),
     )
@@ -206,14 +204,19 @@ fn key(s: &State, setup: &Setup) -> El {
                 .h(28.0),
             );
     }
-    let mut part_ = col().key("setup/key").gap(12.0);
+    let mut part_ = col().key("setup/key").gap(14.0);
     if setup.mode == SetupMode::FirstRun {
         part_ = part_.child(part("CurseForge key"));
     }
+    let console_kind = if setup.keeps_key() {
+        Kind::Secondary
+    } else {
+        Kind::Primary
+    };
     let field = ui::field(
         "setup/key/field",
         &s.setup_key,
-        "Paste key",
+        "Paste your key",
         Some(&icons::KEY),
         |s: &mut State| &mut s.setup_key,
     )
@@ -253,120 +256,59 @@ fn key(s: &State, setup: &Setup) -> El {
             "setup/key/without",
         ),
     };
-    part_
-        .child(pictures())
+    let step1 = col()
+        .gap(6.0)
+        .child(
+            row().gap(12.0).center_y().child(step_badge(1)).child(
+                row()
+                    .gap(8.0)
+                    .center_y()
+                    .child(ui::button(
+                        "setup/key/console",
+                        "Get a free key on CurseForge",
+                        console_kind,
+                        Some(&icons::EXTERNAL),
+                        true,
+                        |s, tx| dispatch(s, Intent::OpenUrl(KEY_PAGE.into()), tx),
+                    ))
+                    .child(ui::icon_button(
+                        "setup/key/copy-link",
+                        "Copy link (console.curseforge.com)",
+                        &icons::COPY,
+                        |s, tx| dispatch(s, Intent::CopyKeyPage, tx),
+                    )),
+            ),
+        )
+        .child(muted("Sign in and copy your key from API keys.").pl(40.0));
+    let step2 = col()
+        .gap(8.0)
         .child(
             row()
-                .gap(10.0)
+                .gap(12.0)
                 .center_y()
-                .child(ui::button(
-                    "setup/key/console",
-                    "Open CurseForge console",
-                    Kind::Secondary,
-                    Some(&icons::EXTERNAL),
-                    true,
-                    |s, tx| dispatch(s, Intent::OpenUrl(KEY_PAGE.into()), tx),
-                ))
-                .child(
-                    text("console.curseforge.com")
-                        .font(t().ty.small)
-                        .color(p.text_muted)
-                        .shrink(),
-                )
-                .child(ui::icon_button(
-                    "setup/key/copy-link",
-                    "Copy link",
-                    &icons::COPY,
-                    |s, tx| dispatch(s, Intent::CopyKeyPage, tx),
-                )),
+                .child(step_badge(2))
+                .child(field.build().grow(1.0).min_w(0.0)),
         )
-        .child(
-            col()
-                .gap(8.0)
-                .child(field.build().w_full())
-                .child(note.key(note_key)),
-        )
+        .child(note.key(note_key).pl(40.0));
+    part_.child(step1).child(step2)
 }
 
 fn muted(line: &str) -> El {
     text(line).font(t().ty.small).color(pal().text_muted).wrap()
 }
 
-/// Three small grey pictures: sign in, copy the key, paste it below.
-fn pictures() -> El {
+/// Numbered circle matching the 28 pt `ui::badge` rhythm of the game row above.
+fn step_badge(n: u8) -> El {
     let p = pal();
-    let r = t().skin.input.radius.min(4.0);
-    // 1: a browser window with a button in it.
-    let browser = col()
-        .w(76.0)
-        .h(44.0)
-        .radius(r)
-        .fill(p.panel)
-        .border(1.0, p.border_strong)
-        .child(el().w_full().h(8.0).fill(p.track))
+    el().size(28.0, 28.0)
+        .radius(14.0)
+        .center()
+        .fill(p.chip)
+        .border(1.0, p.border)
         .child(
-            el().grow(1.0)
-                .center()
-                .child(el().w(36.0).h(10.0).radius(r).fill(p.border_strong)),
-        );
-    // 2: a key on a line, with the copy glyph.
-    let copy = row()
-        .gap(6.0)
-        .center_y()
-        .child(
-            row()
-                .h(18.0)
-                .px(8.0)
-                .radius(r)
-                .fill(p.panel)
-                .border(1.0, p.border_strong)
-                .center_y()
-                .child(text("••••••").font(t().ty.caption).color(p.text_dim)),
-        )
-        .child(icon(&icons::COPY, 14.0).color(p.text_dim));
-    // 3: a text field with the caret in it, the one warm mark.
-    let paste = row()
-        .w(76.0)
-        .h(20.0)
-        .px(6.0)
-        .gap(4.0)
-        .radius(r)
-        .fill(p.panel)
-        .border(1.0, p.border_strong)
-        .center_y()
-        .child(icon(&icons::KEY, 10.0).color(p.text_muted))
-        .child(el().w(1.5).h(11.0).fill(p.accent));
-    row()
-        .key("setup/key/pictures")
-        .gap(12.0)
-        .a11y_hidden()
-        .child(picture(1, "Sign in", browser))
-        .child(picture(2, "Copy your key", copy))
-        .child(picture(3, "Paste it below", paste))
-}
-
-fn picture(n: u8, caption: &str, art: El) -> El {
-    let p = pal();
-    col()
-        .w(PIC_W)
-        .gap(6.0)
-        .child(
-            el().w_full()
-                .h(64.0)
-                .radius(t().skin.tile.radius)
-                .fill(p.chip)
-                .center()
-                .child(art),
-        )
-        .child(
-            row()
-                .gap(6.0)
-                .child(
-                    text(n.to_string())
-                        .font(t().ty.small.weight_of(600.0))
-                        .color(p.text_dim),
-                )
-                .child(text(caption).font(t().ty.small).color(p.text_dim)),
+            text(n.to_string())
+                .font(t().ty.small.weight_of(600.0))
+                .color(p.text_dim),
         )
 }
 

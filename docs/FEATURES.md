@@ -299,9 +299,8 @@ in the theme's tones, gilded on the active chip, around a disc showing the origi
   `f7_8_macos_keeps_its_traffic_lights`)
 - **F7.9 Setup popup** ✅ — Once, on the first start after the look for the game ends (never over the loading page), a
   popup over the window shows the game Culm found ("Change" picks another folder; several: pick one; none: "Choose
-  folder", or drop the folder on the popup) and asks for the CurseForge key: three small pictures (sign in, copy, paste),
-  "Open CurseForge console" to `console.curseforge.com/#/api-keys` with the address beside it and a copy button, and the
-  key field with focus. A pasted key is checked after a short pause (`GET /v1/games/1` with the key, through
+  folder", or drop the folder on the popup) and asks for the CurseForge key in two numbered steps: "Get a free key on
+  CurseForge" to `console.curseforge.com/#/api-keys` (with a copy-link button beside it), and the focused key field. A pasted key is checked after a short pause (`GET /v1/games/1` with the key, through
   `http::ScopedHeader`): accepted collapses to "Connected · Change", rejected (401/403) says so under the field, no answer
   keeps it to use once online. One button, never blocked: "Skip for now", or "Done" for a kept key; Escape skips,
   Enter is the button. Closing it any way stores `setup_done` in prefs; a kept key is saved as Settings saves one (so the

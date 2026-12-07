@@ -89,10 +89,10 @@ fn f7_9_an_accepted_key_turns_curseforge_on_when_done() {
 
     app.tap("setup/close");
     assert!(!app.has("setup"));
-    app.wait_until("key written", |_| {
-        std::fs::read_to_string(world.prefs_path()).is_ok_and(|p| p.contains("my-key"))
+    app.wait_until("key and setup saved", |_| {
+        setup_done(&world)
+            && std::fs::read_to_string(world.prefs_path()).is_ok_and(|p| p.contains("my-key"))
     });
-    assert!(setup_done(&world));
     app.wait_idle();
     assert_eq!(
         app.status("Ace"),
