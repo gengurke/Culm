@@ -69,7 +69,15 @@ impl World {
         w.folder("Bee_Options", "2.0");
         w.folder("Homebrew", "0.1");
         w.serve();
+        // Past the first start: only the setup tests see the setup popup (F7.9).
+        Prefs::at(w.prefs_path()).set("setup_done", &true).unwrap();
         w
+    }
+
+    /// As on the very first start: the setup popup opens once the game search ends (F7.9).
+    pub fn first_start(self) -> World {
+        Prefs::at(self.prefs_path()).remove("setup_done").unwrap();
+        self
     }
 
     /// The user's Downloads folder as the app sees it (F3.5).

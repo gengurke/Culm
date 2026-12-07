@@ -4,6 +4,7 @@
 
 use crate::theme::ThemeId;
 use addon_core::discover::Entry;
+pub use addon_core::providers::curseforge::KeyCheck;
 use addon_core::self_update::Release;
 use addon_core::{Addon, Category, Channel, Installation, RemoteAddon, RemoteFile, SearchFilter};
 use anyhow::Result;
@@ -21,6 +22,8 @@ pub struct Settings {
     pub addon_order: AddonOrder,
     /// Who draws the window's minimize, maximize and close buttons (F7.8).
     pub window_buttons: WindowButtons,
+    /// The first-start setup was finished or skipped (F7.9): it opens on its own only once.
+    pub setup_done: bool,
 }
 
 /// Who draws the window's minimize, maximize and close buttons (F7.8).
@@ -191,6 +194,8 @@ pub trait Backend: Send + Sync {
     /// Resolve a CurseForge page, WowUp Hub page or GitHub repo URL (F4.4).
     fn resolve_url(&self, url: &str) -> Result<RemoteAddon>;
     fn game_running(&self, inst: &Installation) -> bool;
+    /// Asks CurseForge whether it accepts `key` (F7.9), without storing it.
+    fn check_curseforge_key(&self, key: &str) -> KeyCheck;
     /// Runs a maintenance job; returns a one-line result ("Freed 412 MB").
     fn maintenance(&self, inst: &Installation, job: Maintenance) -> Result<String>;
     fn backups(&self, inst: &Installation) -> Result<Vec<Backup>>;

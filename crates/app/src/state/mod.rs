@@ -8,6 +8,7 @@ mod addons;
 mod app_update;
 mod get_addons;
 mod maintenance;
+mod setup;
 
 pub use addons::{AddonUi, Op, Saves, Status, manual_url};
 pub use app_update::AppUpdate;
@@ -15,8 +16,11 @@ pub use get_addons::{
     Detail, Fetch, Input, LinkAnswer, SearchAnswer, by_hand_file, install_key, remote_key, single,
 };
 pub use maintenance::{MaintCard, MaintPhase};
+pub use setup::{KeyState, Setup, SetupMode};
 
-use crate::backend::{AddonOrder, Backend, Backup, Found, Settings, SortBy, WindowButtons};
+use crate::backend::{
+    AddonOrder, Backend, Backup, Found, KeyCheck, Settings, SortBy, WindowButtons,
+};
 use crate::theme::ThemeId;
 use crate::worker::{self, Msg};
 use addon_core::discover::Entry;
@@ -124,6 +128,14 @@ pub enum Intent {
     Maintain(MaintCard),
     ConfirmMaintain(MaintCard),
     SaveApiKey,
+    /// Open the setup popup (F7.9): the first-start one, or the key alone from a hint or Settings.
+    OpenSetup(SetupMode),
+    /// The setup popup's key field changed: check it once typing pauses.
+    SetupKeyEdited,
+    /// Close the setup popup (Done, Skip, Escape), keeping a key CurseForge did not reject.
+    CloseSetup,
+    /// Copy the CurseForge key page's address.
+    CopyKeyPage,
     SetDefaultChannel(Channel),
     SetTheme(ThemeId),
     /// Settings → Appearance: who draws the window's buttons (F7.8).
@@ -185,6 +197,13 @@ pub struct State {
     // Settings
     pub api_key: TextEdit,
     pub api_key_revealed: bool,
+
+    /// The setup popup, while open (F7.9).
+    pub setup: Option<Setup>,
+    /// The setup popup's key field.
+    pub setup_key: TextEdit,
+    /// The newest check of the setup popup's key: (key, answer).
+    pub key_check: Latest<(String, KeyCheck)>,
 
     /// The CurseForge key changed while a job ran: rescan once it ends.
     rescan_pending: bool,
@@ -257,6 +276,9 @@ impl State {
             backups: vec![],
             api_key: TextEdit::new("").secure(),
             api_key_revealed: false,
+            setup: None,
+            setup_key: TextEdit::new("").secure(),
+            key_check: Latest::default().debounce(Duration::from_millis(400)),
             app_update: AppUpdate::Unknown,
             toasts: vec![],
             next_toast: 1,
@@ -482,6 +504,10 @@ impl State {
             .filter(|id| self.installations.iter().any(|i| &i.id == *id));
         self.current = saved.or(self.installations.first().map(|i| &i.id)).cloned();
         self.job = Job::Idle;
+        // Once, after the first look for the game: never over the loading page.
+        if !self.settings.setup_done && !self.curseforge_ready() {
+            self.open_setup(SetupMode::FirstRun);
+        }
         if rewrite {
             let save = self.queue_settings();
             self.start_scan_after(save);
@@ -792,6 +818,13 @@ pub fn dispatch(s: &mut State, intent: Intent, tx: &mut Tx) {
         }
         Intent::Maintain(card) | Intent::ConfirmMaintain(card) => s.maintain(card),
         Intent::SaveApiKey => s.save_api_key(),
+        Intent::OpenSetup(mode) => s.open_setup(mode),
+        Intent::SetupKeyEdited => s.setup_key_edited(),
+        Intent::CloseSetup => s.close_setup(),
+        Intent::CopyKeyPage => {
+            tx.copy(addon_core::providers::curseforge::KEY_PAGE.to_string());
+            s.copied_key_page();
+        }
         Intent::SetDefaultChannel(channel) => {
             s.settings.default_channel = channel;
             s.save_settings();
@@ -871,6 +904,7 @@ pub fn poll(s: &mut State, clock: f64, tx: &mut Tx) -> bool {
     s.load_class_icons();
     changed |= s.take_search();
     changed |= s.take_link();
+    changed |= s.take_key_check();
     changed |= crate::theme::textures_landed();
     for url in std::mem::take(&mut s.open_urls) {
         let _ = tx.open_url(&url);
@@ -890,6 +924,7 @@ pub fn poll(s: &mut State, clock: f64, tx: &mut Tx) -> bool {
 pub fn setup(s: &mut State, waker: Waker) {
     s.search.set_waker(waker.clone());
     s.resolve.set_waker(waker.clone());
+    s.key_check.set_waker(waker.clone());
     s.images = Some(ImageCache::new(waker.clone()));
     // Headless runs make textures in the view, so the first snapshot already shows them.
     if rune::tooling::headless_run().is_none() {

@@ -110,6 +110,19 @@ pub fn get_text(url: &str, headers: Headers, key: Option<&ScopedHeader>) -> Resu
         .with_context(|| format!("read {url}"))
 }
 
+/// GET `url` for its status code alone (the body is dropped): for checks such as "is this key
+/// accepted". An error means no answer at all (no network, no such host, a timeout).
+pub fn get_status(url: &str, key: Option<&ScopedHeader>) -> Result<u16> {
+    let res = send(url, key, |agent, url, scoped| {
+        let mut req = agent.get(url).header("Accept", "application/json");
+        for (k, v) in scoped {
+            req = req.header(*k, *v);
+        }
+        req.call()
+    })?;
+    Ok(res.status().as_u16())
+}
+
 /// POST `body` as JSON and parse the JSON answer.
 pub fn post_json<T: DeserializeOwned>(
     url: &str,

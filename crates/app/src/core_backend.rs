@@ -2,7 +2,7 @@
 //! on workers; the stored addon lists are read-modify-written under one lock.
 
 use crate::backend::{
-    AddonOrder, Backend, Backup, Found, Maintenance, Settings, Warned, WindowButtons,
+    AddonOrder, Backend, Backup, Found, KeyCheck, Maintenance, Settings, Warned, WindowButtons,
 };
 use crate::brand;
 use crate::theme::ThemeId;
@@ -127,6 +127,7 @@ const INSTALLATION: &str = "installation";
 const THEME: &str = "theme";
 const ADDON_ORDER: &str = "addon_order";
 const WINDOW_BUTTONS: &str = "window_buttons";
+const SETUP_DONE: &str = "setup_done";
 
 /// The window buttons choice as saved, read before the window opens: on Linux the window's frame is
 /// chosen then (F7.8). Headless runs and a missing or unknown value give the default.
@@ -303,6 +304,11 @@ impl Backend for CoreBackend {
                 .map(|id| AddonOrder::from_id(&id))
                 .unwrap_or_default(),
             window_buttons: window_buttons_in(&prefs),
+            // Settings saved by an older version (they all write the theme) mean someone who
+            // set up already: no first-start popup for them (F7.9).
+            setup_done: prefs
+                .get::<bool>(SETUP_DONE)
+                .unwrap_or_else(|| prefs.get::<String>(THEME).is_some()),
         }
     }
 
@@ -320,6 +326,7 @@ impl Backend for CoreBackend {
         prefs.set(THEME, s.theme.id())?;
         prefs.set(ADDON_ORDER, &s.addon_order.id())?;
         prefs.set(WINDOW_BUTTONS, s.window_buttons.id())?;
+        prefs.set(SETUP_DONE, &s.setup_done)?;
         Ok(())
     }
 
@@ -511,6 +518,14 @@ impl Backend for CoreBackend {
 
     fn game_running(&self, inst: &Installation) -> bool {
         wow::is_game_running(inst)
+    }
+
+    fn check_curseforge_key(&self, key: &str) -> KeyCheck {
+        CurseForge {
+            api_key: Some(key.to_string()),
+            ..self.curseforge()
+        }
+        .check_key()
     }
 
     fn maintenance(&self, inst: &Installation, job: Maintenance) -> Result<String> {

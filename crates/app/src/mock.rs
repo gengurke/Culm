@@ -3,7 +3,7 @@
 //! from a real Forever install.
 
 use crate::backend::{
-    Backend, Backup, Found, Maintenance, Settings, Warned, curseforge_only, sort_entries,
+    Backend, Backup, Found, KeyCheck, Maintenance, Settings, Warned, curseforge_only, sort_entries,
 };
 use crate::ui::slug;
 use addon_core::discover::group;
@@ -829,6 +829,7 @@ impl MockBackend {
             delay,
             settings: Mutex::new(Settings {
                 curseforge_key: Some("mock-key".into()),
+                setup_done: true,
                 ..Settings::default()
             }),
             installed: Mutex::new(installed_addons()),
@@ -1271,6 +1272,19 @@ impl Backend for MockBackend {
 
     fn game_running(&self, _inst: &Installation) -> bool {
         false
+    }
+
+    /// "bad" or "wrong" in the key: rejected; "offline": no answer; anything else is accepted.
+    fn check_curseforge_key(&self, key: &str) -> KeyCheck {
+        self.wait();
+        let key = key.to_lowercase();
+        if key.contains("offline") {
+            KeyCheck::Unreachable
+        } else if key.contains("bad") || key.contains("wrong") {
+            KeyCheck::Rejected
+        } else {
+            KeyCheck::Valid
+        }
     }
 
     fn maintenance(&self, _inst: &Installation, job: Maintenance) -> Result<String> {

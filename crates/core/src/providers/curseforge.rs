@@ -29,12 +29,44 @@ pub fn is_curseforge_host(url: &str) -> bool {
     })
 }
 
+/// The console page where people create and copy their API key (F7.9).
+pub const KEY_PAGE: &str = "https://console.curseforge.com/#/api-keys";
+
+/// What CurseForge says about an API key (F7.9).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KeyCheck {
+    /// The API answered with it.
+    Valid,
+    /// The API turned it down (401, 403), or there is none.
+    Rejected,
+    /// No usable answer (offline, a timeout, rate limits, a server error): try again later.
+    Unreachable,
+}
+
 pub struct CurseForge {
     pub api_key: Option<String>,
     pub base_url: String,
 }
 
 impl CurseForge {
+    /// Asks CurseForge whether the key works, with the smallest call it has (`GET /v1/games/1`).
+    pub fn check_key(&self) -> KeyCheck {
+        let Ok(value) = self.key() else {
+            return KeyCheck::Rejected;
+        };
+        let key = http::ScopedHeader {
+            name: "x-api-key",
+            value: value.trim(),
+            to: &|url| http::under(url, &self.base_url),
+        };
+        let url = format!("{}/v1/games/{GAME_ID}", self.base_url);
+        match http::get_status(&url, Some(&key)) {
+            Ok(200..=299) => KeyCheck::Valid,
+            Ok(401 | 403) => KeyCheck::Rejected,
+            _ => KeyCheck::Unreachable,
+        }
+    }
+
     fn key(&self) -> Result<&str> {
         self.api_key
             .as_deref()

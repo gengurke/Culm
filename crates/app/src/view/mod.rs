@@ -4,6 +4,7 @@ mod get_addons;
 mod maintenance;
 mod my_addons;
 mod settings;
+mod setup;
 mod swatches;
 mod toasts;
 pub(crate) mod window_buttons;
@@ -38,6 +39,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         .skin(&t().skin.window)
         .child(theme::framed(|| sidebar(s)))
         .child(col().key("main").grow(1.0).min_w(0.0).h_full().child(page))
+        .children(setup::layer(s))
         .child(toasts::region(s))
 }
 

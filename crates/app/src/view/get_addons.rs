@@ -6,8 +6,8 @@ use super::{AWAITING_HELP, band, band_note, by_hand_help};
 use crate::backend::{Found, curseforge_only, source_label};
 use crate::icons;
 use crate::state::{
-    Detail, Fetch, Input, Intent, Menu, Op, Screen, State, Status, by_hand_file, dispatch,
-    install_key, single,
+    Detail, Fetch, Input, Intent, Menu, Op, Screen, SetupMode, State, Status, by_hand_file,
+    dispatch, install_key, single,
 };
 use crate::theme::{self, SurfaceExt, pal, t};
 use crate::ui::{self, Kind, Themed};
@@ -361,19 +361,19 @@ fn no_key_hint() -> El {
                     .color(p.heading),
             )
             .child(
-                text("Results below come from WowUp Hub. Categories and CurseForge updates use your own free key from console.curseforge.com.")
+                text("Results below come from WowUp Hub. A free key adds CurseForge search, categories and updates.")
                     .font(t().ty.small)
                     .color(p.text_dim)
                     .wrap(),
             ),
     )
     .child(ui::button(
-        "get-addons/open-settings",
-        "Open Settings",
+        "get-addons/add-key",
+        "Add key",
         Kind::Secondary,
         None,
         true,
-        |s, tx| dispatch(s, Intent::Navigate(Screen::Settings), tx),
+        |s, tx| dispatch(s, Intent::OpenSetup(SetupMode::KeyOnly), tx),
     ))
 }
 

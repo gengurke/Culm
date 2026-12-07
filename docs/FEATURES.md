@@ -14,8 +14,8 @@ What the addon manager does, one short paragraph per feature. Ids are referenced
   `f1_1_detects_windows_installs_on_every_drive_and_in_the_profile`, `f1_1_detects_macos_installs_in_applications`,
   `f1_1_detects_linux_installs_in_wine_prefixes`, e2e `f1_1_detected_installation_is_selected_and_scanned`)
 - **F1.2 Add manually** ✅ — Pick any folder (WoW root, `_forever_`, `Interface/AddOns`, or `Wow.exe`); it is
-  normalized to the `_forever_` client folder and validated; onboarding offers the folder picker when nothing was found,
-  Settings and the sidebar picker at any time.
+  normalized to the `_forever_` client folder and validated; the setup popup (F7.9) and the welcome page offer the folder
+  picker when nothing was found, Settings and the sidebar picker at any time.
   (`f1_2_normalizes_manual_paths`, e2e `f1_2_installation_added_from_folder_picker_is_remembered`,
   `f1_2_installation_added_from_settings_becomes_current`)
 - **F1.3 Multiple installs** ✅ — Several installations are stored in `installations.json` (id = hash of the path),
@@ -235,7 +235,8 @@ in the theme's tones, gilded on the active chip, around a disc showing the origi
   (once a scan or update check that is running ends); a key saved while Culm starts stays saved.
   Without a key: My Addons still scans, imports, removes, maintains and updates GitHub addons (and
   CurseForge ones from the imported last known release), shows an "Add a CurseForge key" hint; Get Addons hides the filters,
-  shows and searches WowUp Hub only, takes links, and a hint says a key adds CurseForge; nothing calls CurseForge.
+  shows and searches WowUp Hub only, takes links, and a hint says a key adds CurseForge; both hints open the key popup
+  (F7.9); nothing calls CurseForge.
   The key (`x-api-key`) goes only to the CurseForge API (and to CurseForge hosts for downloads, F3.2), checked again on
   every redirect, so it never follows one to another server (`http::ScopedHeader`).
   (`f7_1_curseforge_unavailable_without_key`, e2e `f7_1_without_a_key_the_hub_answers_and_settings_add_curseforge`,
@@ -296,6 +297,21 @@ in the theme's tones, gilded on the active chip, around a disc showing the origi
   `f7_8_culm_buttons_sit_at_the_bands_right_end`, `f7_8_culm_buttons_wait_for_the_systems_to_leave`, `f7_8_buttons_follow_the_window_and_explain_themselves`,
   `f7_8_a_desktop_drawn_frame_waits_for_a_restart`, `f7_8_every_theme_draws_readable_window_buttons`,
   `f7_8_macos_keeps_its_traffic_lights`)
+- **F7.9 Setup popup** ✅ — Once, on the first start after the look for the game ends (never over the loading page), a
+  popup over the window shows the game Culm found ("Change" picks another folder; several: pick one; none: "Choose
+  folder", or drop the folder on the popup) and asks for the CurseForge key in two numbered steps: "Get a free key on
+  CurseForge" to `console.curseforge.com/#/api-keys` (with a copy-link button beside it), and the focused key field. A pasted key is checked after a short pause (`GET /v1/games/1` with the key, through
+  `http::ScopedHeader`): accepted collapses to "Connected · Change", rejected (401/403) says so under the field, no answer
+  keeps it to use once online. One button, never blocked: "Skip for now", or "Done" for a kept key; Escape skips,
+  Enter is the button. Closing it any way stores `setup_done` in prefs; a kept key is saved as Settings saves one (so the
+  rescan runs). Settings from an older version (any saved theme) count as set up. The "no key" hints in My Addons and
+  Get Addons and Settings' "How?" open the key part alone ("Add CurseForge key"); Settings also links "Get a free key".
+  Scenes `setup`, `setup-checking`, `setup-valid`, `setup-rejected`, `setup-offline`, `setup-two-games`,
+  `setup-no-game`, `setup-key-only`. (`f7_9_key_check_tells_valid_rejected_and_unreachable_apart`, e2e
+  `f7_9_the_first_start_offers_setup_once_and_one_click_skips_it`, `f7_9_escape_skips_too`,
+  `f7_9_an_accepted_key_turns_curseforge_on_when_done`, `f7_9_a_rejected_key_says_why_and_is_not_kept`,
+  `f7_9_offline_the_key_is_kept_unchecked`, `f7_9_settings_how_opens_the_key_alone`,
+  `f7_9_without_a_game_the_key_still_works`, `f7_9_someone_who_used_an_older_version_is_not_asked`)
 
 ## F8 Releases
 - **F8.1 Versioning** ✅ — SemVer, 0.x while in beta; user-visible changes go into `CHANGELOG.md` under "Unreleased".
