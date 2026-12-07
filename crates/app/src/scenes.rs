@@ -2,7 +2,10 @@
 //! states of every screen, each also as `<name>@<theme>`.
 
 use crate::backend;
-use crate::state::{AddonUi, AppUpdate, Detail, Fetch, MaintCard, MaintPhase, Menu, Tone};
+use crate::state::{
+    AddonUi, AppUpdate, Detail, Fetch, KeyState, MaintCard, MaintPhase, Menu, Setup, SetupMode,
+    Tone,
+};
 use crate::{Job, Op, Screen, State, brand, mock, theme};
 use addon_core::Channel;
 
@@ -52,6 +55,20 @@ fn get_addons(s: &mut State) {
     loaded(s);
     s.screen = Screen::GetAddons;
     s.categories = Fetch::Ready(mock::categories());
+}
+
+/// The setup popup (F7.9) over the scanned mock installation, without a key yet, `key` typed in.
+fn setup(s: &mut State, mode: SetupMode, check: KeyState, key: &str) {
+    loaded(s);
+    s.settings.curseforge_key = None;
+    s.api_key.replace_text("");
+    s.setup = Some(Setup {
+        check,
+        changing: check != KeyState::Valid,
+        ..Setup::new(mode)
+    });
+    s.setup_key.replace_text(key);
+    s.setup_key.focused = true;
 }
 
 fn set_op(s: &mut State, id: &str, op: Op) {
@@ -329,6 +346,36 @@ const SCENES: &[Scene] = &[
     ("swatches", |s| {
         loaded(s);
         s.screen = Screen::Swatches;
+    }),
+    ("setup", |s| {
+        setup(s, SetupMode::FirstRun, KeyState::Empty, "")
+    }),
+    ("setup-checking", |s| {
+        setup(s, SetupMode::FirstRun, KeyState::Checking, "8f2c1d0e-key")
+    }),
+    ("setup-valid", |s| {
+        setup(s, SetupMode::FirstRun, KeyState::Valid, "8f2c1d0e-key")
+    }),
+    ("setup-rejected", |s| {
+        setup(s, SetupMode::FirstRun, KeyState::Rejected, "8f2c1d")
+    }),
+    ("setup-offline", |s| {
+        setup(s, SetupMode::FirstRun, KeyState::Offline, "8f2c1d0e-key")
+    }),
+    ("setup-two-games", |s| {
+        setup(s, SetupMode::FirstRun, KeyState::Empty, "");
+        let mut other = mock::installation();
+        other.id = "fev-2".into();
+        other.root = other.root.join("../Second");
+        s.installations.push(other);
+    }),
+    ("setup-no-game", |s| {
+        setup(s, SetupMode::FirstRun, KeyState::Empty, "");
+        s.installations.clear();
+        s.current = None;
+    }),
+    ("setup-key-only", |s| {
+        setup(s, SetupMode::KeyOnly, KeyState::Empty, "")
     }),
     ("onboarding", |s| {
         s.settings = s.backend.load_settings();

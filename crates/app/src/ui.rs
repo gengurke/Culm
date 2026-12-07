@@ -117,6 +117,31 @@ pub fn button(
     }
 }
 
+/// A quiet inline link: small text in the accent, with the external glyph when it opens a page.
+pub fn link(
+    key: impl Into<String>,
+    label: &str,
+    external: bool,
+    f: impl Fn(&mut State, &mut Tx) + 'static,
+) -> El {
+    let p = pal();
+    let mut l = row()
+        .key(key)
+        .role("link")
+        .label(label)
+        .focusable(true)
+        .gap(4.0)
+        .center_y()
+        .cursor(Cursor::Pointer)
+        .focus_look()
+        .on_press_tx(f)
+        .child(text(label).font(t().ty.small).color(p.accent));
+    if external {
+        l = l.child(icon(theme::glyph(&icons::EXTERNAL), 12.0).color(p.accent));
+    }
+    l
+}
+
 /// A square 28 pt glyph-only button.
 pub fn icon_button(
     key: impl Into<String>,

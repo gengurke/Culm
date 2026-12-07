@@ -384,9 +384,10 @@ fn f7_1_without_a_key_the_hub_answers_and_settings_add_curseforge() {
             .all(|r| !r.path.starts_with("/v1/")),
         "nothing asked CurseForge"
     );
-    app.tap("get-addons/open-settings");
-    assert_eq!(app.state().screen, Screen::Settings);
-    assert!(app.shows("Not set"));
+    // The hint opens the key popup over Get Addons (F7.9).
+    app.tap("get-addons/add-key");
+    assert!(app.has("setup") && app.shows("Add CurseForge key"));
+    assert_eq!(app.state().screen, Screen::GetAddons);
 }
 
 #[test]
@@ -417,8 +418,6 @@ fn f7_1_f7_2_saved_settings_survive_a_restart() {
         Some("my-key")
     );
     assert_eq!(again.state().settings.default_channel, Channel::Beta);
-    again.tap("nav/settings");
-    assert!(again.shows("Connected"));
     again.tap("nav/get-addons");
     again.wait_for("the popular list", |s| {
         matches!(s.featured, Fetch::Ready(_))

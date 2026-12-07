@@ -7,6 +7,9 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
 ## [Unreleased]
 
 ### Added
+- A short setup on the first start: Culm shows the game it found and helps you add your free CurseForge key, with a
+  button to the CurseForge console and a check that the key works. Skip it with one click; the "Add key" hints and
+  Settings → "How?" open the key part again any time.
 - Settings → Appearance → Window buttons: choose "Theme" to have minimize, maximize and close drawn in your theme's
   look at the right of the header band (Windows and Linux; macOS keeps its traffic lights). On KDE and other desktops
   that draw their own window frame, the header band then becomes the only title bar after a restart, and the window

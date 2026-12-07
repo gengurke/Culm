@@ -4,9 +4,10 @@ use super::{band, band_note, window_buttons};
 use crate::backend::WindowButtons;
 use crate::brand;
 use crate::icons;
-use crate::state::{AppUpdate, Intent, State, dispatch};
+use crate::state::{AppUpdate, Intent, SetupMode, State, dispatch};
 use crate::theme::{self, StyleExt, SurfaceExt, ThemeId, pal, t};
 use crate::ui::{self, Kind, Themed};
+use addon_core::providers::curseforge::KEY_PAGE;
 use rune::{Cursor, El, Tx, col, el, icon, row, text};
 
 pub fn page(s: &State) -> El {
@@ -40,22 +41,39 @@ pub fn page(s: &State) -> El {
     .on_submit(|s, tx| dispatch(s, Intent::SaveApiKey, tx))
     .build()
     .w(340.0);
-    let key_status = if s.curseforge_ready() {
-        ui::tag("Connected", ui::Mark::Good)
-    } else {
-        ui::tag("Not set", ui::Mark::Muted)
-    };
-    let curseforge = section("CurseForge")
-        .child(setting_row(
-            "API key",
-            "CurseForge requires a personal key for search and updates. Create one for free at console.curseforge.com; it is stored only on this computer.",
-            row()
-                .gap(8.0)
-                .center_y()
-                .child(key_field)
-                .child(ui::button("settings/api-key/save", "Save", Kind::Primary, None, dirty, |s, tx| dispatch(s, Intent::SaveApiKey, tx)).help("Store the key on this computer and turn on CurseForge")),
+    let key_links = row()
+        .gap(8.0)
+        .center_y()
+        .child(ui::link(
+            "settings/api-key/get",
+            "Get a free key",
+            true,
+            |s, tx| dispatch(s, Intent::OpenUrl(KEY_PAGE.into()), tx),
         ))
-        .child(setting_row("Status", "Whether CurseForge features are available.", key_status));
+        .child(text("·").font(t().ty.small).color(p.text_muted))
+        .child(ui::link("settings/api-key/how", "How?", false, |s, tx| {
+            dispatch(s, Intent::OpenSetup(SetupMode::KeyOnly), tx)
+        }));
+    let curseforge = section("CurseForge").child(setting_row(
+        "API key",
+        "For search and updates from CurseForge. Stays on this computer.",
+        col()
+            .gap(8.0)
+            .child(
+                row().gap(8.0).center_y().child(key_field).child(
+                    ui::button(
+                        "settings/api-key/save",
+                        "Save",
+                        Kind::Primary,
+                        None,
+                        dirty,
+                        |s, tx| dispatch(s, Intent::SaveApiKey, tx),
+                    )
+                    .help("Store the key on this computer and turn on CurseForge"),
+                ),
+            )
+            .child(key_links),
+    ));
 
     let defaults = section("Updates").child(setting_row(
         "Default channel",

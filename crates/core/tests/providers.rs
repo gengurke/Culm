@@ -595,6 +595,39 @@ fn f7_1_curseforge_unavailable_without_key() {
 }
 
 #[test]
+fn f7_9_key_check_tells_valid_rejected_and_unreachable_apart() {
+    use addon_core::providers::curseforge::KeyCheck;
+    let s = FakeServer::start();
+    s.json("GET", "/v1/games/1", &cf_envelope(json!({ "id": 1 })));
+    let cf = |key: Option<&str>, base: &str| CurseForge {
+        api_key: key.map(str::to_string),
+        base_url: base.into(),
+    };
+    // Pasted keys often carry a line break: it is trimmed before it is sent.
+    assert_eq!(cf(Some(" good \n"), s.url()).check_key(), KeyCheck::Valid);
+    let req = &s.requests_to("/v1/games/1")[0];
+    assert_eq!(req.header("x-api-key"), Some("good"));
+
+    let refused = FakeServer::start();
+    refused.respond("GET", "/v1/games/1", 403, "text/plain", "Forbidden");
+    assert_eq!(
+        cf(Some("bad"), refused.url()).check_key(),
+        KeyCheck::Rejected
+    );
+    assert_eq!(cf(None, refused.url()).check_key(), KeyCheck::Rejected);
+    assert!(refused.requests().len() == 1, "no request without a key");
+
+    let busy = FakeServer::start();
+    busy.respond("GET", "/v1/games/1", 503, "text/plain", "later");
+    assert_eq!(cf(Some("k"), busy.url()).check_key(), KeyCheck::Unreachable);
+    assert_eq!(
+        cf(Some("k"), "http://127.0.0.1:9").check_key(),
+        KeyCheck::Unreachable,
+        "a closed port is offline, not a wrong key"
+    );
+}
+
+#[test]
 fn f3_2_download_reports_progress_and_http_errors() {
     let s = FakeServer::start();
     let zip = addon_testkit::make_zip(&[("A/A.toc", b"## Title: A")]);

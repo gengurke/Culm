@@ -4,7 +4,7 @@ use super::{band, band_note};
 use crate::backend::{SortBy, source_label};
 use crate::brand;
 use crate::icons;
-use crate::state::{AddonUi, Intent, Job, Op, Screen, State, Status, dispatch};
+use crate::state::{AddonUi, Intent, Job, Op, SetupMode, State, Status, dispatch};
 use crate::theme::{self, StyleExt, SurfaceExt, pal, t};
 use crate::ui::{self, Kind, Mark, Themed};
 use addon_core::IgnoreReason;
@@ -153,11 +153,9 @@ fn toolbar(s: &State) -> El {
                 Kind::Ghost,
                 Some(&icons::KEY),
                 true,
-                |s, tx| dispatch(s, Intent::Navigate(Screen::Settings), tx),
+                |s, tx| dispatch(s, Intent::OpenSetup(SetupMode::KeyOnly), tx),
             )
-            .help(
-                "CurseForge addons are only checked for updates with your own API key (Settings).",
-            ),
+            .help("CurseForge addons are only checked for updates with your own free key."),
         );
     }
     if let Some(label) = status {
