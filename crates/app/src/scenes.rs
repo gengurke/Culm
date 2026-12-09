@@ -84,7 +84,7 @@ const SCENES: &[Scene] = &[
     // Culm's own window buttons on the band (F7.8), where the band is the titlebar.
     ("window-buttons", |s| {
         loaded(s);
-        s.settings.window_buttons = backend::WindowButtons::Theme;
+        s.settings.window_buttons = backend::WindowButtons::Culm;
     }),
     ("my-addons-updating", |s| {
         loaded(s);

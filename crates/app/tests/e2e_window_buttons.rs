@@ -1,4 +1,4 @@
-//! F7.8 Window buttons: the System/Theme choice in Settings, Culm's own minimize, maximize and close
+//! F7.8 Window buttons: the System/Culm choice in Settings, Culm's own minimize, maximize and close
 //! on the band, and the restart a desktop-drawn frame waits for. macOS keeps its traffic lights and
 //! offers no choice.
 
@@ -21,7 +21,7 @@ fn band_is_titlebar(app: &mut App) {
 
 fn themed(s: &mut State) {
     loaded(s);
-    s.settings.window_buttons = WindowButtons::Theme;
+    s.settings.window_buttons = WindowButtons::Culm;
 }
 
 /// Lets fades finish.
@@ -68,8 +68,8 @@ mod drawn {
         );
 
         app.tap("nav/settings");
-        app.tap("settings/window-buttons/theme");
-        assert_eq!(app.state().settings.window_buttons, WindowButtons::Theme);
+        app.tap("settings/window-buttons/culm");
+        assert_eq!(app.state().settings.window_buttons, WindowButtons::Culm);
         // Where the band is already the titlebar (Windows, GNOME) Culm's buttons come at once.
         band_is_titlebar(&mut app);
         for key in BUTTONS {
@@ -82,7 +82,7 @@ mod drawn {
 
         // Read before the first frame, so a restart never flashes the system's buttons first.
         let again = world.app();
-        assert_eq!(again.state().settings.window_buttons, WindowButtons::Theme);
+        assert_eq!(again.state().settings.window_buttons, WindowButtons::Culm);
         let mut again = again;
         again.wait_idle();
 
@@ -149,7 +149,7 @@ mod drawn {
         app.rt.set_chrome_insets(insets);
         settle(&mut app);
         app.tap("nav/settings");
-        app.tap("settings/window-buttons/theme");
+        app.tap("settings/window-buttons/culm");
         assert!(!shown(&app, "window/close"), "never both sets at once");
         assert!(!shown(&app, "settings/window-buttons/restart-notice"));
         band_is_titlebar(&mut app);
@@ -261,7 +261,7 @@ fn f7_8_macos_keeps_its_traffic_lights() {
     band_is_titlebar(&mut app);
     assert!(
         !shown(&app, "window/close"),
-        "a stored Theme choice draws nothing"
+        "a stored Culm choice draws nothing"
     );
     app.tap("nav/settings");
     assert!(!shown(&app, "settings/window-buttons"), "no choice offered");
