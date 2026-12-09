@@ -6,6 +6,10 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
 
 ## [Unreleased]
 
+### Changed
+- Settings → Appearance: "Window buttons" is now "Title bar buttons", and its "Theme" choice is now "Culm", so it is
+  clear whether your system or Culm draws minimize, maximize and close. Your saved choice stays.
+
 ## [0.3.0] - 2026-12-07
 
 First-start setup, themed window buttons, and an updated Rune framework.

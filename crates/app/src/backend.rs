@@ -33,7 +33,7 @@ pub enum WindowButtons {
     #[default]
     System,
     /// Culm's, in the current theme's look.
-    Theme,
+    Culm,
 }
 
 impl WindowButtons {
@@ -44,21 +44,22 @@ impl WindowButtons {
     pub fn id(self) -> &'static str {
         match self {
             WindowButtons::System => "system",
-            WindowButtons::Theme => "theme",
+            // Stored as "theme" since 0.3.0, so a saved choice survives the rename.
+            WindowButtons::Culm => "theme",
         }
     }
 
     /// The choice stored as `id`; anything unknown is the default.
     pub fn from_id(id: &str) -> WindowButtons {
         match id {
-            "theme" => WindowButtons::Theme,
+            "theme" => WindowButtons::Culm,
             _ => WindowButtons::System,
         }
     }
 
     /// Whether Culm draws the buttons on this OS.
     pub fn drawn_by_culm(self) -> bool {
-        self == WindowButtons::Theme && Self::OFFERED
+        self == WindowButtons::Culm && Self::OFFERED
     }
 }
 

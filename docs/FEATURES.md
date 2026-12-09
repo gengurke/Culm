@@ -280,8 +280,8 @@ in the theme's tones, gilded on the active chip, around a disc showing the origi
   (`f7_7_log_rotates_keeps_recent_errors_hides_the_user_and_records_crashes`,
   `f7_7_copy_debug_info_leaves_out_the_key_and_the_user_name`)
 
-- **F7.8 Window buttons** ✅ — Settings → Appearance → "Window buttons: System | Theme" (prefs `window_buttons`,
-  default System; not offered on macOS, which keeps its traffic lights). Theme: Culm draws minimize, maximize (restore
+- **F7.8 Window buttons** ✅ — Settings → Appearance → "Title bar buttons: System | Culm" (prefs `window_buttons`,
+  default System; not offered on macOS, which keeps its traffic lights; the stored id of Culm is `theme`). With Culm, Culm draws minimize, maximize (restore
   while maximized) and close at the band's right end in the skin's `caption`/`caption_close` (`view/window_buttons.rs`,
   `Titlebar::controls(false)`), with Rune's accessible names, tooltips, out of the tab order like the system's; a button
   the window manager forbids (`Cx::window_actions`) is dimmed and says why; full screen hides them. Windows and GNOME
@@ -289,9 +289,9 @@ in the theme's tones, gilded on the active chip, around a disc showing the origi
   choice is read before it, `core_backend::saved_window_buttons`, then `Titlebar::own_frame`), so there Settings offers
   "Restart" (`Tx::relaunch`) until Rune's frame is in place; Rune's frame has no shadow and square corners for now.
   Back to System there, Rune's frame stays with Rune's buttons until the next start, and with `RUNE_LINUX_FRAME=0`
-  (a debugging switch) Theme keeps the desktop's frame. Culm's buttons appear only once the system's have left
+  (a debugging switch) Culm keeps the desktop's frame. Culm's buttons appear only once the system's have left
   (`Cx::chrome_insets`), so the two sets never show at once.
-  Theme mode gives up what only the system's buttons have: Windows 11's snap layouts over maximize and GNOME's
+  Culm mode gives up what only the system's buttons have: Windows 11's snap layouts over maximize and GNOME's
   `button-layout` (Culm's sit at the right). Scene `window-buttons` (shows them where headless runs model the band as
   titlebar: Windows). (`f7_8_window_buttons_choice_applies_and_survives_restart`,
   `f7_8_culm_buttons_sit_at_the_bands_right_end`, `f7_8_culm_buttons_wait_for_the_systems_to_leave`, `f7_8_buttons_follow_the_window_and_explain_themselves`,

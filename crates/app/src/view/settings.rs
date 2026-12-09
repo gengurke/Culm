@@ -335,12 +335,12 @@ fn window_buttons_row(s: &State) -> El {
         (
             WindowButtons::System,
             "System",
-            "Your desktop's own buttons, with its extras such as the snap layouts of Windows 11",
+            "Your system's own buttons, with its extras such as the snap layouts of Windows 11",
         ),
         (
-            WindowButtons::Theme,
-            "Theme",
-            "Drawn in the theme's look. On KDE and other desktops that draw their own frame, the window gets a plain frame without a shadow for now",
+            WindowButtons::Culm,
+            "Culm",
+            "Drawn by Culm to match your theme. On KDE and other desktops that draw their own frame, the window gets a plain frame without a shadow for now",
         ),
     ];
     let choice = ui::segmented(
@@ -351,8 +351,8 @@ fn window_buttons_row(s: &State) -> El {
         |s: &mut State, c, tx: &mut Tx| dispatch(s, Intent::SetWindowButtons(c), tx),
     );
     let setting = setting_row(
-        "Window buttons",
-        "Minimize, maximize and close: your desktop's own, or drawn in the theme's look.",
+        "Title bar buttons",
+        "Minimize, maximize and close: drawn by your system, or by Culm to match your theme.",
         choice,
     );
     if !window_buttons::restart_pending() {
@@ -364,7 +364,7 @@ fn window_buttons_row(s: &State) -> El {
             .gap(12.0)
             .center_y()
             .child(
-                text("Culm draws its window buttons once it restarts.")
+                text("Restart Culm to use its own title bar and buttons.")
                     .font(t().ty.note)
                     .color(pal().text)
                     .grow(1.0)
@@ -379,7 +379,7 @@ fn window_buttons_row(s: &State) -> El {
                     true,
                     |s, tx| dispatch(s, Intent::Relaunch, tx),
                 )
-                .help("Close Culm and open it again with its own window buttons"),
+                .help("Close Culm and open it again with its own title bar and buttons"),
             ),
         ui::Mark::Update,
     );
