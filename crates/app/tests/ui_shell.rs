@@ -276,19 +276,32 @@ fn f1_3_installation_names_show_the_prefix_only_for_twins() {
 }
 
 #[test]
-fn f1_3_escape_closes_the_installation_menu() {
-    use addon_app::state::Menu;
+fn f1_3_escape_or_a_click_outside_closes_the_installation_menu() {
+    use addon_app::state::{Menu, Screen};
     let mut app = App::mock(loaded);
     app.tap("installation/selector");
     assert_eq!(app.state().menu, Some(Menu::Installation));
     app.press(rune::Key::Escape);
     assert_eq!(app.state().menu, None);
 
-    // One popup at a time: a Get Addons dropdown replaces it.
+    // A click anywhere else only closes it, as with the Get Addons dropdowns.
     app.tap("installation/selector");
     app.tap("nav/get-addons");
-    assert_eq!(app.state().menu, None, "changing screens closes it");
+    assert_eq!(app.state().menu, None);
+    assert_eq!(
+        app.state().screen,
+        Screen::MyAddons,
+        "the click doesn't reach the nav"
+    );
     app.tap("installation/selector");
+    app.tap("installation/selector");
+    assert_eq!(app.state().menu, None, "its own button still closes it");
+
+    // One popup at a time: a Get Addons dropdown replaces it.
+    app.tap("nav/get-addons");
+    app.tap("installation/selector");
+    app.tap("get-addons/sort");
+    assert_eq!(app.state().menu, None);
     app.tap("get-addons/sort");
     assert_eq!(app.state().menu, Some(Menu::Sort));
 }

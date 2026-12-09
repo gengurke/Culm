@@ -15,7 +15,7 @@ use crate::state::{AppUpdate, Intent, Job, Menu, Screen, State, dispatch};
 use crate::theme::Surface;
 use crate::theme::{self, StyleExt, SurfaceExt, pal, t};
 use crate::ui::{self, Kind};
-use rune::{Cursor, Cx, El, Icon, Tx, col, el, icon, row, text};
+use rune::{Align, Cursor, Cx, El, Icon, Side, Tx, col, el, icon, row, text};
 
 pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     theme::begin(s, cx.chrome_insets());
@@ -39,6 +39,8 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         .skin(&t().skin.window)
         .child(theme::framed(|| sidebar(s)))
         .child(col().key("main").grow(1.0).min_w(0.0).h_full().child(page))
+        // The sidebar's menu floats over the whole window, so a click anywhere else closes it.
+        .children(theme::framed(|| installation_menu(s)))
         .children(setup::layer(s))
         .child(toasts::region(s))
 }
@@ -311,49 +313,26 @@ fn nav_row(
     r
 }
 
-fn installation_picker(s: &State) -> El {
+/// The open installation menu, floating above the sidebar's picker, over a backdrop that closes
+/// it on a click anywhere else.
+fn installation_menu(s: &State) -> Vec<El> {
+    if s.menu != Some(Menu::Installation) {
+        return vec![];
+    }
     let p = pal();
-    let mut wrap = col()
-        .key("installation")
-        .border_sides([1.0, 0.0, 0.0, 0.0], p.divider);
-    if s.menu == Some(Menu::Installation) {
-        let mut menu = col()
-            .key("installation/menu")
-            .role("menu")
-            .py(6.0)
-            .skin(&t().skin.menu);
-        for inst in &s.installations {
-            let id = inst.id.clone();
-            let on = s.current.as_deref() == Some(&inst.id);
-            menu = menu.child(
-                row()
-                    .key(format!("installation/{}", inst.id))
-                    .role("menuitem")
-                    .h(36.0)
-                    .px(20.0)
-                    .gap(10.0)
-                    .center_y()
-                    .hover(p.hover)
-                    .cursor(Cursor::Pointer)
-                    .on_press(move |s: &mut State, tx: &mut Tx| {
-                        dispatch(s, Intent::SelectInstallation(id.clone()), tx)
-                    })
-                    .child(icon(&icons::CHECK, 14.0).color(if on {
-                        p.accent
-                    } else {
-                        p.accent.alpha(0.0)
-                    }))
-                    .child(
-                        text(s.inst_name(inst))
-                            .font(t().ty.small)
-                            .color(p.text_dim)
-                            .grow(1.0),
-                    ),
-            );
-        }
+    let mut menu = col()
+        .key("installation/menu")
+        .role("menu")
+        .w(theme::SIDEBAR_W)
+        .min_h(0.0)
+        .py(6.0)
+        .skin(&t().skin.menu);
+    for inst in &s.installations {
+        let id = inst.id.clone();
+        let on = s.current.as_deref() == Some(&inst.id);
         menu = menu.child(
             row()
-                .key("installation/add")
+                .key(format!("installation/{}", inst.id))
                 .role("menuitem")
                 .h(36.0)
                 .px(20.0)
@@ -361,16 +340,55 @@ fn installation_picker(s: &State) -> El {
                 .center_y()
                 .hover(p.hover)
                 .cursor(Cursor::Pointer)
-                .on_press(|s: &mut State, tx: &mut Tx| dispatch(s, Intent::AddInstallation, tx))
-                .child(icon(&icons::PLUS, 14.0).color(p.text_muted))
+                .on_press(move |s: &mut State, tx: &mut Tx| {
+                    dispatch(s, Intent::SelectInstallation(id.clone()), tx)
+                })
+                .child(icon(&icons::CHECK, 14.0).color(if on {
+                    p.accent
+                } else {
+                    p.accent.alpha(0.0)
+                }))
                 .child(
-                    text("Add installation…")
+                    text(s.inst_name(inst))
                         .font(t().ty.small)
-                        .color(p.text_dim),
+                        .color(p.text_dim)
+                        .grow(1.0),
                 ),
         );
-        wrap = wrap.child(menu);
     }
+    menu = menu.child(
+        row()
+            .key("installation/add")
+            .role("menuitem")
+            .h(36.0)
+            .px(20.0)
+            .gap(10.0)
+            .center_y()
+            .hover(p.hover)
+            .cursor(Cursor::Pointer)
+            .on_press(|s: &mut State, tx: &mut Tx| dispatch(s, Intent::AddInstallation, tx))
+            .child(icon(&icons::PLUS, 14.0).color(p.text_muted))
+            .child(
+                text("Add installation…")
+                    .font(t().ty.small)
+                    .color(p.text_dim),
+            ),
+    );
+    vec![
+        el().key("installation/menu-backdrop")
+            .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+            .on_press(|s: &mut State| s.menu = None),
+        menu.anchored_fit("installation/selector", Side::Top, Align::Start, 0.0)
+            // Flush with the window's edge, as wide as the sidebar.
+            .anchored_margin(0.0),
+    ]
+}
+
+fn installation_picker(s: &State) -> El {
+    let p = pal();
+    let wrap = col()
+        .key("installation")
+        .border_sides([1.0, 0.0, 0.0, 0.0], p.divider);
     // The name alone (it fits the sidebar); what tells it apart from a same-named installation
     // joins the version line.
     let (label, version, tell) = match s.installation() {

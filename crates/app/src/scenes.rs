@@ -175,6 +175,10 @@ const SCENES: &[Scene] = &[
         );
         s.selected = Some("chattynator".into());
     }),
+    ("installation-menu", |s| {
+        loaded(s);
+        s.menu = Some(Menu::Installation);
+    }),
     ("my-addons-scanning", |s| {
         loaded(s);
         s.addons.clear();

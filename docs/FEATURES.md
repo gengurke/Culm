@@ -19,11 +19,11 @@ What the addon manager does, one short paragraph per feature. Ids are referenced
   (`f1_2_normalizes_manual_paths`, e2e `f1_2_installation_added_from_folder_picker_is_remembered`,
   `f1_2_installation_added_from_settings_becomes_current`)
 - **F1.3 Multiple installs** ✅ — Several installations are stored in `installations.json` (id = hash of the path),
-  each with its own addon list; the sidebar picker switches (Esc closes its menu), and the choice is kept in prefs. An installation is named
+  each with its own addon list; the sidebar picker switches (Esc or a click outside closes its menu), and the choice is kept in prefs. An installation is named
   "WoW Forever"; only while two share that name does each show what tells them apart (its Wine prefix, "WoW Forever
   (battlenet)", else its place in the list). Worker results carry their installation id and are dropped after a switch.
   (`f1_3_installations_persist`, `f1_3_installation_names_show_the_prefix_only_for_twins`,
-  `late_results_never_land_on_the_wrong_installation_or_restart_updates`, `f1_3_escape_closes_the_installation_menu`, e2e `f1_3_sidebar_picker_switches_installations_and_keeps_the_choice`)
+  `late_results_never_land_on_the_wrong_installation_or_restart_updates`, `f1_3_escape_or_a_click_outside_closes_the_installation_menu`, e2e `f1_3_sidebar_picker_switches_installations_and_keeps_the_choice`)
 
 ## F2 My Addons (local)
 - **F2.1 Scan** ✅ — Reads `Interface/AddOns`, picks the right TOC per folder (Forever: `_Forever`/`_Camelot`
