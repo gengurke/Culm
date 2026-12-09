@@ -197,6 +197,8 @@ pub struct State {
     // Settings
     pub api_key: TextEdit,
     pub api_key_revealed: bool,
+    /// The settings search (F7.10): filters the page as it is typed.
+    pub settings_query: TextEdit,
 
     /// The setup popup, while open (F7.9).
     pub setup: Option<Setup>,
@@ -276,6 +278,7 @@ impl State {
             backups: vec![],
             api_key: TextEdit::new("").secure(),
             api_key_revealed: false,
+            settings_query: TextEdit::new(""),
             setup: None,
             setup_key: TextEdit::new("").secure(),
             key_check: Latest::default().debounce(Duration::from_millis(400)),

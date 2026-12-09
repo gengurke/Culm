@@ -6,7 +6,7 @@ use addon_app::state::{MaintCard, Status, Tone};
 use addon_app::theme::{BAND_H, SIDEBAR_W};
 use addon_app::{Op, Screen, loaded, runtime};
 use common::{App, mock_state};
-use rune::{ChromeInsets, TitlebarAction};
+use rune::{ChromeInsets, Key, TitlebarAction};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -624,4 +624,66 @@ fn ui_addon_rows_keep_the_name_readable_beside_the_detail_panel() {
             "{size:?}: \"Out of date\" {late:?} runs past the name {name:?}"
         );
     }
+}
+
+/// Whether the settings page shows a setting or heading with exactly this text.
+fn shows_exactly(app: &App, needle: &str) -> bool {
+    app.rt
+        .elements()
+        .iter()
+        .any(|e| !e.exiting && e.text.as_deref() == Some(needle))
+}
+
+/// Puts `query` in the settings search, as typing it would.
+fn search(app: &mut App, query: &str) {
+    let query = query.to_string();
+    app.rt
+        .update(move |s, _| s.settings_query.replace_text(&query));
+    app.frame();
+}
+
+#[test]
+fn f7_10_settings_search_filters_the_page() {
+    let mut app = App::mock(loaded);
+    app.tap("nav/settings");
+    assert!(shows_exactly(&app, "API key") && shows_exactly(&app, "Default channel"));
+
+    // `/` focuses the search; a row match keeps its section heading, hides the rest.
+    app.press(Key::Text("/".into()));
+    app.type_text("channel");
+    assert_eq!(app.state().settings_query.text, "channel");
+    assert!(shows_exactly(&app, "Default channel") && shows_exactly(&app, "Updates"));
+    assert!(!shows_exactly(&app, "API key") && !shows_exactly(&app, "About"));
+
+    // Esc clears it and everything is back.
+    app.press(Key::Escape);
+    assert_eq!(app.state().settings_query.text, "");
+    assert!(shows_exactly(&app, "API key"));
+
+    // A heading shows its whole section; every word must match somewhere.
+    search(&mut app, "about");
+    assert!(shows_exactly(&app, "Privacy") && shows_exactly(&app, "Report a problem"));
+    assert!(!shows_exactly(&app, "Default channel"));
+    search(&mut app, "about privacy");
+    assert!(shows_exactly(&app, "Privacy") && !shows_exactly(&app, "Report a problem"));
+
+    // Nothing found: the empty state, whose button clears the search.
+    search(&mut app, "zzz");
+    assert!(app.shows("No settings match") && !shows_exactly(&app, "API key"));
+    app.tap("settings/search/empty/clear");
+    assert_eq!(app.state().settings_query.text, "");
+    assert!(shows_exactly(&app, "API key"));
+}
+
+#[test]
+fn f7_10_ctrl_f_focuses_the_settings_search() {
+    let mut app = App::mock(loaded);
+    app.tap("nav/settings");
+    app.tap("settings/api-key");
+    app.press(Key::Command('f'));
+    assert!(app.state().settings_query.focused);
+    app.type_text("theme");
+    assert_eq!(app.state().settings_query.text, "theme");
+    // The key field kept its text: the search typed into its own field.
+    assert!(!app.state().api_key.text.contains("theme"));
 }

@@ -312,6 +312,14 @@ in the theme's tones, gilded on the active chip, around a disc showing the origi
   `f7_9_an_accepted_key_turns_curseforge_on_when_done`, `f7_9_a_rejected_key_says_why_and_is_not_kept`,
   `f7_9_offline_the_key_is_kept_unchecked`, `f7_9_settings_how_opens_the_key_alone`,
   `f7_9_without_a_game_the_key_still_works`, `f7_9_someone_who_used_an_older_version_is_not_asked`)
+- **F7.10 Settings search** ✅ — A "Search settings" field at the right of Settings' band filters the page as you type,
+  purely locally. A row shows when every typed word (any case) occurs in its label, description, a few synonyms (theme
+  names and blurbs, installation names, button labels) or its section's heading, so a heading shows its whole section;
+  sections without rows drop out, a matching row keeps its heading. Matches are marked in headings, labels and
+  descriptions (not in controls; the key field is never searched). Nothing found: "No settings match" with a "Clear
+  search" button. `/` (when no text field has focus) and Ctrl+F / Cmd+F focus the field, Esc empties it (a second Esc
+  leaves it), the X button clears it. Scenes `settings-search`, `settings-search-empty`.
+  (`f7_10_settings_search_filters_the_page`, `f7_10_ctrl_f_focuses_the_settings_search`, unit tests in `view::settings`)
 
 ## F8 Releases
 - **F8.1 Versioning** ✅ — SemVer, 0.x while in beta; user-visible changes go into `CHANGELOG.md` under "Unreleased".

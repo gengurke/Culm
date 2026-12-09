@@ -154,7 +154,7 @@ mod drawn {
         assert!(!shown(&app, "settings/window-buttons/restart-notice"));
         band_is_titlebar(&mut app);
         assert!(shown(&app, "window/close"));
-        // Settings' band has no actions: no hairline before the buttons.
+        // Settings' band holds the search (F7.10): one hairline after the title, one before the buttons.
         let band = app
             .rt
             .elements()
@@ -166,7 +166,10 @@ mod drawn {
             .iter()
             .filter(|e| e.parent == Some(band) && e.target[2] == 1.0)
             .count();
-        assert_eq!(lines, 1, "only the hairline after the title");
+        assert_eq!(
+            lines, 2,
+            "the hairlines after the title and before the buttons"
+        );
     }
 
     #[test]
