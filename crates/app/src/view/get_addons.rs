@@ -79,7 +79,7 @@ fn class_chips(s: &State, list: &[Category], enabled: bool) -> Option<El> {
         }
         chip = chip.child(text(c.name.clone()).font(th.ty.small).color(ink));
         chips = chips.child(if enabled {
-            chip.hover(p.hover).cursor(Cursor::Pointer).on_press_tx(
+            chip.hover(p.hover).cursor(Cursor::Pointer).on_press(
                 move |s: &mut State, tx: &mut Tx| {
                     let pick = (s.category != Some(id)).then_some(id);
                     dispatch(s, Intent::SetCategory(pick), tx)
@@ -471,7 +471,7 @@ fn menu_item(
         .center_y()
         .hover(p.hover)
         .cursor(Cursor::Pointer)
-        .on_press_tx(f)
+        .on_press(f)
         .child(icon(&icons::CHECK, 14.0).color(if on { p.accent } else { p.accent.alpha(0.0) }));
     if let Some(g) = glyph {
         r = r.child(icon(g, 15.0).color(if on { p.accent } else { p.text_dim }));
@@ -753,9 +753,7 @@ fn result_card(s: &State, entry: &Entry) -> El {
         .gap(12.0)
         .hover(p.hover)
         .cursor(Cursor::Pointer)
-        .on_press_tx(move |s: &mut State, tx: &mut Tx| {
-            dispatch(s, Intent::ShowRemote(e.clone()), tx)
-        });
+        .on_press(move |s: &mut State, tx: &mut Tx| dispatch(s, Intent::ShowRemote(e.clone()), tx));
     if selected {
         card = card.selected();
     }
@@ -1084,9 +1082,7 @@ fn source_picker(s: &State, d: &Detail) -> El {
                 .focus_look()
                 .hover(p.hover)
                 .cursor(Cursor::Pointer)
-                .on_press_tx(move |s: &mut State, tx: &mut Tx| {
-                    dispatch(s, Intent::PickSource(i), tx)
-                })
+                .on_press(move |s: &mut State, tx: &mut Tx| dispatch(s, Intent::PickSource(i), tx))
                 .child(icon(&icons::CHECK, 13.0).color(if on { ink } else { ink.alpha(0.0) }))
                 .child(
                     text(source_label(&r.provider).to_string())

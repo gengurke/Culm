@@ -464,7 +464,7 @@ fn theme_card(s: &State, id: ThemeId) -> El {
         .skin(&t().skin.panel)
         .hover(p.hover)
         .cursor(Cursor::Pointer)
-        .on_press_tx(move |s: &mut State, tx: &mut Tx| dispatch(s, Intent::SetTheme(id), tx))
+        .on_press(move |s: &mut State, tx: &mut Tx| dispatch(s, Intent::SetTheme(id), tx))
         .child(preview);
     if on {
         card = card.selected();

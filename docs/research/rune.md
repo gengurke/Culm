@@ -2,7 +2,7 @@
 
 Researched 2026-11-15 from `https://github.com/anomalyco/rune`, branch `dev`.
 
-**Pinned rev: `44ad1aa35e298389b464441b7138ee5fb88bfe30`** (dev HEAD, 2026-12-05 22:49 +1000, "feat(rune-perf-monitor): add host sub-spans, lazy export ring, and JSON writer (#3866)"; bumped from `b39e1b4d`). The root `Cargo.toml` holds the rev; this line only records when the notes were last checked against it.
+**Pinned rev: `69fda78800d2752d58fdc2ecaa4ba3ba17d8d811`** (dev HEAD, 2026-12-10 03:01 +1000, "perf(render): reuse unchanged isolated layer targets and pin Vulkan Layer composites (#5006)"; bumped from `105be317`). The root `Cargo.toml` holds the rev; this line only records when the notes were last checked against it.
 
 Main sources in the repo: `README.md`, `AGENTS.md`, `crates/rune/README.md` (the ~3000-line framework guide), `crates/rune-kit/README.md`, `examples/hello`, `examples/todo`, `examples/background`, `CHANGELOG.md`, and the root `Cargo.toml` (`[patch.crates-io]`).
 
@@ -177,7 +177,7 @@ These are **fn pointers, not closures**. Build the literal with `..AppSpec::new(
   - Position: `.absolute(x, y)`, `.pin(..)`
 - **Style:** `.fill(c) .radius(r) .border(w, c) .shadow(y, blur, c) .gradient(a, b) .opacity() .font(TextStyle) .color(c) .truncate() .wrap()`
 - **Motion:** `.motion(Spring)` and the `tok::motion::{SNAPPY, DEFAULT, CALM}` presets; `.transition(Transition::..)`.
-- **Interaction:** `.on_press(|s| ..)`, `.on_press_tx(|s, tx| ..)`, `.on_double_press`, `.on_secondary_press(|s, press, tx| ..)`, `.on_drag`, `.on_drop_files(|s, files, tx| ..)`, `.hover(color)`, `.cursor(Cursor::Pointer)`, `.focusable(true)`, `.help("tooltip")`.
+- **Interaction:** `.on_press(|s| ..)` or `.on_press(|s: &mut S, tx: &mut Tx| ..)` (both types annotated), `.on_double_press`, `.on_secondary_press(|s, press, tx| ..)`, `.on_drag`, `.on_drop_files(|s, files, tx| ..)`, `.hover(color)`, `.cursor(Cursor::Pointer)`, `.focusable(true)`, `.help("tooltip")`.
 - **Scrolling:** `.scroll(ScrollSpec { stick_bottom: false })`. It needs a bounded height: `.h_full()` on ancestors, plus `.min_h(0.0)` on the nested flex columns.
 - **Accessibility:** `.role("button") .label("…") .checked(b) .disabled(b)`. This is also what tests and `--tree` see.
 - **Tokens:** `rune::tok` has `theme(dark) -> Theme { bg, text, text_secondary, card, card_border, control_off, knob, hover, .. }`, `accent(i, dark)`, `space::S1..`, `radius::SM/MD`, and `type_::{TITLE, BODY, LABEL}`. Colours are OKLCH (`rune::oklch(l, c, h)`).

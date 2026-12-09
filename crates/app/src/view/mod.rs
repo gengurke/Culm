@@ -277,7 +277,7 @@ fn nav_row(
         .center_y()
         .skin(sk)
         .cursor(Cursor::Pointer)
-        .on_press_tx(move |s: &mut State, tx: &mut Tx| dispatch(s, Intent::Navigate(screen), tx));
+        .on_press(move |s: &mut State, tx: &mut Tx| dispatch(s, Intent::Navigate(screen), tx));
     r = r
         .child(icon(theme::glyph(glyph), 16.0).color(if on { p.accent } else { p.text_muted }))
         .child(
@@ -335,7 +335,7 @@ fn installation_picker(s: &State) -> El {
                     .center_y()
                     .hover(p.hover)
                     .cursor(Cursor::Pointer)
-                    .on_press_tx(move |s: &mut State, tx: &mut Tx| {
+                    .on_press(move |s: &mut State, tx: &mut Tx| {
                         dispatch(s, Intent::SelectInstallation(id.clone()), tx)
                     })
                     .child(icon(&icons::CHECK, 14.0).color(if on {
@@ -361,7 +361,7 @@ fn installation_picker(s: &State) -> El {
                 .center_y()
                 .hover(p.hover)
                 .cursor(Cursor::Pointer)
-                .on_press_tx(|s: &mut State, tx: &mut Tx| dispatch(s, Intent::AddInstallation, tx))
+                .on_press(|s: &mut State, tx: &mut Tx| dispatch(s, Intent::AddInstallation, tx))
                 .child(icon(&icons::PLUS, 14.0).color(p.text_muted))
                 .child(
                     text("Add installation…")
