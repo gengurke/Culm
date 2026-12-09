@@ -10,6 +10,10 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
 - Settings → Appearance: "Window buttons" is now "Title bar buttons", and its "Theme" choice is now "Culm", so it is
   clear whether your system or Culm draws minimize, maximize and close. Your saved choice stays.
 
+### Fixed
+- The installation menu at the bottom of the sidebar closes on a click anywhere outside it, like the other menus, and
+  no longer jumps while it closes.
+
 ## [0.3.0] - 2026-12-07
 
 First-start setup, themed window buttons, and an updated Rune framework.
