@@ -333,6 +333,17 @@ const SCENES: &[Scene] = &[
         s.screen = Screen::Settings;
         s.settings.default_channel = Channel::Stable;
     }),
+    ("settings-search", |s| {
+        loaded(s);
+        s.screen = Screen::Settings;
+        s.settings.default_channel = Channel::Stable;
+        s.settings_query.replace_text("update");
+    }),
+    ("settings-search-empty", |s| {
+        loaded(s);
+        s.screen = Screen::Settings;
+        s.settings_query.replace_text("zzz");
+    }),
     ("app-update", |s| {
         loaded(s);
         s.screen = Screen::Settings;

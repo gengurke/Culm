@@ -6,6 +6,10 @@ or break. New changes go under "Unreleased"; a release turns that heading into i
 
 ## [Unreleased]
 
+### Added
+- Settings has a search: type in the field at the top right (or press `/` or Ctrl+F) and the page shows only the
+  settings and sections that match, with the matches marked. Esc or the X clears it.
+
 ### Changed
 - Settings → Appearance: "Window buttons" is now "Title bar buttons", and its "Theme" choice is now "Culm", so it is
   clear whether your system or Culm draws minimize, maximize and close. Your saved choice stays.

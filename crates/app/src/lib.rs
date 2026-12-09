@@ -89,22 +89,38 @@ pub fn runtime(state: State, size: (f32, f32)) -> Runtime<State> {
     rt
 }
 
-/// Esc closes an open menu (a dropdown or the installation menu), then the Get Addons detail panel; `/` focuses the filter or
-/// search field when nothing else has focus.
+/// Esc closes an open menu (a dropdown or the installation menu), then the Get Addons detail panel, then clears the
+/// settings search; `/` focuses the filter or search field when no text field has focus, Ctrl+F (Cmd+F) the settings
+/// search wherever focus is.
 fn on_key(s: &mut State, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if ev.key == Key::Escape {
         return s.menu.take().is_some()
-            || (s.screen == Screen::GetAddons && s.detail.take().is_some());
+            || (s.screen == Screen::GetAddons && s.detail.take().is_some())
+            || (s.screen == Screen::Settings && clear(&mut s.settings_query));
     }
-    if tx.focused().is_some() || !matches!(&ev.key, Key::Text(t) if t == "/") {
+    if s.screen == Screen::Settings && s.setup.is_none() && ev.is_command('f') {
+        s.settings_query.focused = true;
+        return true;
+    }
+    if tx.text_focused() || !matches!(&ev.key, Key::Text(t) if t == "/") {
         return false;
     }
     match s.screen {
         // Setting `focused` once asks the runtime to focus the field (rune README, "Text fields").
         Screen::MyAddons => s.filter.focused = true,
         Screen::GetAddons => s.query.focused = true,
+        Screen::Settings => s.settings_query.focused = true,
         _ => return false,
     }
+    true
+}
+
+/// Empties `edit`; false if it was empty already.
+fn clear(edit: &mut rune::TextEdit) -> bool {
+    if edit.text.is_empty() {
+        return false;
+    }
+    edit.replace_text("");
     true
 }
 
