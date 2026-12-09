@@ -240,7 +240,7 @@ fn column(s: &State, label: &str, by: Option<SortBy>) -> El {
         .center_y()
         .cursor(Cursor::Pointer)
         .focus_look()
-        .on_press_tx(move |s: &mut State, tx: &mut Tx| dispatch(s, Intent::SortAddons(by), tx))
+        .on_press(move |s: &mut State, tx: &mut Tx| dispatch(s, Intent::SortAddons(by), tx))
         .child(caption.color(if on { p.text } else { p.text_muted }))
         .child(icon(chevron, 12.0).color(if on { p.accent } else { p.accent.alpha(0.0) }))
 }

@@ -120,7 +120,7 @@ fn game(s: &State) -> El {
                         .focusable(true)
                         .hover(p.hover)
                         .cursor(Cursor::Pointer)
-                        .on_press_tx(move |s: &mut State, tx: &mut Tx| {
+                        .on_press(move |s: &mut State, tx: &mut Tx| {
                             dispatch(s, Intent::SelectInstallation(id.clone()), tx)
                         }),
                 );

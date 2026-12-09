@@ -111,7 +111,7 @@ pub fn button(
         b.hover(hover)
             .press(press)
             .cursor(Cursor::Pointer)
-            .on_press_tx(f)
+            .on_press(f)
     } else {
         b.disabled(true).opacity(DISABLED)
     }
@@ -134,7 +134,7 @@ pub fn link(
         .center_y()
         .cursor(Cursor::Pointer)
         .focus_look()
-        .on_press_tx(f)
+        .on_press(f)
         .child(text(label).font(t().ty.small).color(p.accent));
     if external {
         l = l.child(icon(theme::glyph(&icons::EXTERNAL), 12.0).color(p.accent));
@@ -160,7 +160,7 @@ pub fn icon_button(
         .skin(sk)
         .press(press_of(sk))
         .cursor(Cursor::Pointer)
-        .on_press_tx(f)
+        .on_press(f)
         .child(icon(theme::glyph(glyph), 16.0).color(sk.ink))
 }
 
@@ -191,7 +191,7 @@ pub fn caption_button(
         b.press(press_of(sk))
             .hover_tracks_bounds()
             .cursor(Cursor::Pointer)
-            .on_press_tx(f)
+            .on_press(f)
     } else {
         b.hover(Color::TRANSPARENT).disabled(true).opacity(DISABLED)
     }
@@ -642,7 +642,7 @@ pub fn segmented<T: Copy + PartialEq + 'static>(
             item = item
                 .hover(p.hover)
                 .cursor(Cursor::Pointer)
-                .on_press_tx(move |s: &mut State, tx: &mut Tx| f(s, value, tx));
+                .on_press(move |s: &mut State, tx: &mut Tx| f(s, value, tx));
         }
         seg = seg.child(item);
     }
